@@ -1,0 +1,15 @@
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+contracts/deployments/*.json
+contracts/config/*.json
+!contracts/config/vdrgov.example.json
+testbed/local/
+testbed/docker/besu/networkFiles/
+testbed/docker/besu/node*/
+testbed/docker/besu/genesis.json
+testbed/docker/besu/config.json
+testbed/docker/.env
+__pycache__/
+*.sqlite
+.pytest_cache/

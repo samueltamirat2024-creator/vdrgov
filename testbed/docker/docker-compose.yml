@@ -1,0 +1,66 @@
+# VDRGov testbed: 4-validator Besu QBFT governance chain, 4-node Indy pool, signature relay and
+# one Governance Agent per member organization.
+#
+#   ./up.sh               # generate config, start chain, deploy, start Indy, bootstrap, start agents
+#
+# Scale experiments (E6) change NODE_COUNT / the number of agent services; see testbed/README.md.
+
+x-besu: &besu
+  image: ${BESU_IMAGE:-hyperledger/besu:latest}
+  command: >
+    --genesis-file=/config/genesis.json --data-path=/data --node-private-key-file=/node/key
+    --rpc-http-enabled --rpc-http-api=ETH,NET,QBFT,WEB3,TXPOOL --rpc-http-host=0.0.0.0
+    --rpc-http-cors-origins=* --host-allowlist=* --min-gas-price=0 --p2p-port=30303
+    --bootnodes=${BOOTNODE}
+  volumes:
+    - ./besu/genesis.json:/config/genesis.json:ro
+
+x-indy: &indy
+  build: ./indy
+  environment: &indyenv
+    NODE_COUNT: "4"
+    NODE_IPS: 172.16.239.21,172.16.239.22,172.16.239.23,172.16.239.24
+  volumes:
+    - indy-shared:/shared
+    - ../local:/testbed:ro
+
+x-agent: &agent
+  build:
+    context: ../..
+    dockerfile: testbed/docker/agent.Dockerfile
+  depends_on: [relay]
+  volumes:
+    - ../local:/testbed
+    - indy-shared:/shared:ro
+  restart: unless-stopped
+
+services:
+  besu1: { <<: *besu, volumes: [./besu/genesis.json:/config/genesis.json:ro, ./besu/node1:/node:ro], ports: ["8545:8545"], networks: { vdr: { ipv4_address: 172.16.239.11 } } }
+  besu2: { <<: *besu, volumes: [./besu/genesis.json:/config/genesis.json:ro, ./besu/node2:/node:ro], networks: { vdr: { ipv4_address: 172.16.239.12 } } }
+  besu3: { <<: *besu, volumes: [./besu/genesis.json:/config/genesis.json:ro, ./besu/node3:/node:ro], networks: { vdr: { ipv4_address: 172.16.239.13 } } }
+  besu4: { <<: *besu, volumes: [./besu/genesis.json:/config/genesis.json:ro, ./besu/node4:/node:ro], networks: { vdr: { ipv4_address: 172.16.239.14 } } }
+
+  indy1: { <<: *indy, environment: { <<: *indyenv, NODE_NUM: "1" }, ports: ["9701-9702:9701-9702"], networks: { vdr: { ipv4_address: 172.16.239.21 } } }
+  indy2: { <<: *indy, environment: { <<: *indyenv, NODE_NUM: "2" }, networks: { vdr: { ipv4_address: 172.16.239.22 } } }
+  indy3: { <<: *indy, environment: { <<: *indyenv, NODE_NUM: "3" }, networks: { vdr: { ipv4_address: 172.16.239.23 } } }
+  indy4: { <<: *indy, environment: { <<: *indyenv, NODE_NUM: "4" }, networks: { vdr: { ipv4_address: 172.16.239.24 } } }
+
+  relay:
+    build: { context: ../.., dockerfile: testbed/docker/agent.Dockerfile }
+    command: ["relay", "--port", "8710"]
+    ports: ["8710:8710"]
+    networks: { vdr: { ipv4_address: 172.16.239.30 } }
+
+  agent-org1: { <<: *agent, command: [agent, --testbed, /testbed, --org, org1, --rpc, "http://172.16.239.11:8545", --genesis, /shared/pool_transactions_genesis, --relay, "http://172.16.239.30:8710", --state, /testbed/org1.sqlite], networks: [vdr] }
+  agent-org2: { <<: *agent, command: [agent, --testbed, /testbed, --org, org2, --rpc, "http://172.16.239.12:8545", --genesis, /shared/pool_transactions_genesis, --relay, "http://172.16.239.30:8710", --state, /testbed/org2.sqlite], networks: [vdr] }
+  agent-org3: { <<: *agent, command: [agent, --testbed, /testbed, --org, org3, --rpc, "http://172.16.239.13:8545", --genesis, /shared/pool_transactions_genesis, --relay, "http://172.16.239.30:8710", --state, /testbed/org3.sqlite], networks: [vdr] }
+  agent-org4: { <<: *agent, command: [agent, --testbed, /testbed, --org, org4, --rpc, "http://172.16.239.14:8545", --genesis, /shared/pool_transactions_genesis, --relay, "http://172.16.239.30:8710", --state, /testbed/org4.sqlite], networks: [vdr] }
+  agent-org5: { <<: *agent, command: [agent, --testbed, /testbed, --org, org5, --rpc, "http://172.16.239.11:8545", --genesis, /shared/pool_transactions_genesis, --relay, "http://172.16.239.30:8710", --state, /testbed/org5.sqlite], networks: [vdr] }
+
+volumes:
+  indy-shared: {}
+
+networks:
+  vdr:
+    ipam:
+      config: [{ subnet: 172.16.239.0/24 }]

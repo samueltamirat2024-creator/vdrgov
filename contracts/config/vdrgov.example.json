@@ -1,0 +1,62 @@
+{
+  "members": [
+    {
+      "did": "did:indy:vdrgov:org1",
+      "admin": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "agent": "0x976EA74026E726554dB657fA54763abd0C3a0aa9",
+      "agentDid": "HEaNpijsnSiJSkSA78E7Kg",
+      "agentVerkey": "9rC4GHXko5zyNbHfqhWA8T1RSR54JhV1pqSwK8yw1ZQw"
+    },
+    {
+      "did": "did:indy:vdrgov:org2",
+      "admin": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "agent": "0x14dC79964da2C08b23698B3D3cc7Ca32193d9955",
+      "agentDid": "81PoGK7LXJojoU7PGzPAJZ",
+      "agentVerkey": "4pVtP6on5dksipkcstGArJ36WSqzxeSARVRBuYADTiBs"
+    },
+    {
+      "did": "did:indy:vdrgov:org3",
+      "admin": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+      "agent": "0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f",
+      "agentDid": "6fPpekz2Yv6XjEDPMhDp5X",
+      "agentVerkey": "45zAaYtssYjfxY3MrLpkBHe2pcEDocnqxjFoWUYcATQu"
+    },
+    {
+      "did": "did:indy:vdrgov:org4",
+      "admin": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "agent": "0xa0Ee7A142d267C1f36714E4a8F75612F20a79720",
+      "agentDid": "D5f1jepsznksphpZjX7TYp",
+      "agentVerkey": "7at6hFfuBTR1dSfD25P1CvocK28hUxzeLnQhv7x2i4JP"
+    },
+    {
+      "did": "did:indy:vdrgov:org5",
+      "admin": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+      "agent": "0xBcd4042DE499D14e55001CcbB24a551F3b954096",
+      "agentDid": "DukUWZ6uqvZsvqngW3aZ7R",
+      "agentVerkey": "836T5MSQVgiALVxoyQwkxJJrDS9Fo6euSU3HQmG6aFC6"
+    }
+  ],
+  "guardian": {
+    "members": [
+      "0x71bE63f3384f5fb98995898A86B02Fb2426c5788",
+      "0xFABB0ac9d68B0B445fB7357272Ff202C5651694a",
+      "0x1CBd3b2770909D4e10f157cABC84C7264073C9Ec",
+      "0xdF3e18d64BC6A983f673Ab319CCaE4f1a57C7097",
+      "0xcd3B766CCDd6AE721141F452C550Ca635964ce71"
+    ],
+    "threshold": 3
+  },
+  "indyThreshold": 4,
+  "votingDelayBlocks": 1,
+  "votingPeriodBlocks": 10,
+  "timelockSeconds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "_note": "Example only. Generate a real config with: python -m vdrgov.testbed generate --orgs N --out <dir>"
+}

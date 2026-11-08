@@ -1,0 +1,260 @@
+"""Governance Agent (WP2, WP5).
+
+One agent per member organization. It holds that organization's TRUSTEE key on the Indy ledger
+and nothing else of value. Per step it:
+
+  1. reads new governance events and checks their sequence numbers for gaps (re-reading if needed);
+  2. for each event, in sequence order, finds the executed DAO decision (or guardian action) behind
+     it, refusing anything without one;
+  3. maps the decision's calldata to Indy operations, builds each request deterministically, signs
+     it and posts the signature to the relay;
+  4. collects signatures, verifies them against the members' agent keys, and submits once the
+     identifier and M trustees have signed (any agent may submit; the ledger deduplicates);
+  5. retries with the next submitter when the designated one stays silent;
+  6. periodically reconciles Indy roles with the registries (freeze lapses, missed changes);
+  7. anchors its progress (seq, block) on its own DID so verifiers can match ledger time to
+     governance state (WP4).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import time
+from dataclasses import dataclass
+from typing import Any
+
+import base58
+
+from . import keys
+from .authorization import Authorizer, Unauthorized
+from .chain import Chain
+from .events import EventReader, GovernanceEvent, find_gaps
+from .ledger import LedgerClient
+from .mapping import INDY_ROLE, IndyOp, Mapper, build_request, nym, request_id, unqualify
+from .relay import SignatureRelay
+from .store import Pending, Store
+
+log = logging.getLogger("vdrgov.agent")
+
+
+@dataclass
+class AgentConfig:
+    retry_after: float = 30.0  # seconds before trying the next submitter
+    reconcile_every: float = 60.0  # seconds between reconciliations
+    anchor: bool = True
+    confirmations: int = 0  # blocks to wait before acting on an event
+
+
+class GovernanceAgent:
+    def __init__(
+        self,
+        name: str,
+        key: keys.IndyKey,
+        chain: Chain,
+        ledger: LedgerClient,
+        relay: SignatureRelay,
+        store: Store | None = None,
+        config: AgentConfig | None = None,
+    ):
+        self.name = name
+        self.key = key
+        self.chain = chain
+        self.ledger = ledger
+        self.relay = relay
+        self.store = store or Store()
+        self.cfg = config or AgentConfig()
+        self.reader = EventReader(chain)
+        self.authorizer = Authorizer(chain, self.reader, chain.genesis_seq)
+        self.mapper = Mapper(chain)
+        self._backlog: dict[int, GovernanceEvent] = {}
+        self._last_reconcile = 0.0
+        self.refusals: list[str] = []
+
+    # ================================================================== lifecycle
+
+    def start(self) -> None:
+        """Start-up rebuild (WP5): reconcile before handling new events."""
+        if self.store.get("scanned_block") is None:
+            self.store.put("scanned_block", self.chain.deploy_block - 1)
+        self.reconcile()
+
+    def step(self) -> None:
+        self._ingest()
+        self._process()
+        self._collect_and_submit()
+        if time.monotonic() - self._last_reconcile >= self.cfg.reconcile_every:
+            self.reconcile()
+
+    # ================================================================== 1. ingest + gaps
+
+    def _ingest(self) -> None:
+        head = self.chain.head() - self.cfg.confirmations
+        frm = int(self.store.get("scanned_block", self.chain.deploy_block - 1)) + 1
+        if frm <= head:
+            for ev in self.reader.read(frm, head):
+                if ev.seq > self.store.last_seq():
+                    self._backlog[ev.seq] = ev
+            self.store.put("scanned_block", head)
+        gaps = find_gaps(self._backlog.keys(), self.store.last_seq())
+        if gaps:
+            # Missed logs (node restart, dropped subscription): re-read from the last applied block.
+            since = int(self.store.get("last_seq_block", self.chain.deploy_block))
+            log.warning("%s: gap in sequence %s, re-reading from block %s", self.name, gaps[:5], since)
+            for ev in self.reader.read(since, head):
+                if ev.seq > self.store.last_seq():
+                    self._backlog[ev.seq] = ev
+
+    # ================================================================== 2-3. authorize, map, sign
+
+    def _process(self) -> None:
+        while True:
+            nxt = self.store.last_seq() + 1
+            ev = self._backlog.pop(nxt, None)
+            if ev is None:
+                return
+            try:
+                auth = self.authorizer.authorize(ev)
+            except Unauthorized as e:
+                msg = f"seq {ev.seq} {ev.contract}.{ev.event}: refused ({e})"
+                log.error("%s: %s", self.name, msg)
+                self.refusals.append(msg)
+                self.store.mark_processed(ev.seq, ev.block, ev.tx_hash, "refused", str(e))
+                continue
+            ops = self.mapper.ops_for(ev, auth)
+            for i, op in enumerate(ops):
+                self._sign_op(f"seq:{ev.seq}", ev.seq, i, op, attempt=0)
+            self.store.mark_processed(
+                ev.seq, ev.block, ev.tx_hash, auth.kind, f"{auth.function} -> {len(ops)} op(s)"
+            )
+
+    def _submitters(self) -> list[str]:
+        """Active agents' DIDs ordered by organization id (deterministic across agents)."""
+        mr = self.chain["MemberRegistry"]
+        out = []
+        for org_id in range(1, mr.functions.orgCount().call() + 1):
+            o = mr.functions.getOrganization(org_id).call()
+            if int(o[5]) == 1 and o[3]:
+                out.append(unqualify(o[3]))
+        return out
+
+    def _trustee_keys(self) -> dict[str, str]:
+        mr = self.chain["MemberRegistry"]
+        out = {}
+        for org_id in range(1, mr.functions.orgCount().call() + 1):
+            o = mr.functions.getOrganization(org_id).call()
+            if int(o[5]) == 1 and o[3]:
+                out[unqualify(o[3])] = o[4]
+        return out
+
+    def _sign_op(self, origin: str, seq: int | None, index: int, op: IndyOp, attempt: int) -> None:
+        if self.store.has_origin(origin, index, attempt):
+            return  # already signed before a restart: exactly once
+        submitters = self._submitters()
+        if not submitters:
+            return
+        submitter = submitters[attempt % len(submitters)]
+        # seq-less (sync) requests get a seed derived from their origin string
+        seed = seq if seq is not None else int.from_bytes(hashlib.sha256(origin.encode()).digest()[:6], "big")
+        rid = request_id(self.chain.chain_id, self.chain["GovernanceLog"].address, seed, index, attempt)
+        req = build_request(op, submitter, rid)
+        msg = req.signature_input
+        digest = hashlib.sha256(msg).hexdigest()
+        sig = base58.b58encode(self.key.sign(msg)).decode()
+        now = time.time()
+        body = json.loads(req.body)
+        self.store.add_pending(Pending(digest, origin, seq, index, attempt, submitter, body, op.operation,
+                                       "pending", now, now))
+        self.relay.post(digest, self.key.did, sig)
+        log.info("%s: signed %s #%d attempt %d (%s)", self.name, origin, index, attempt, op.note)
+
+    # ================================================================== 4-5. collect, submit, retry
+
+    def _collect_and_submit(self) -> None:
+        m = int(self.chain["LedgerConfigRegistry"].functions.indyThreshold().call())
+        trustees = self._trustee_keys()
+        for p in self.store.open_pending():
+            sigs = self.relay.get(p.digest)
+            msg = build_request(IndyOp(p.op, ""), p.submitter, int(p.body["reqId"])).signature_input
+            valid = {
+                did: s for did, s in sigs.items()
+                if did in trustees and keys.verify(did, trustees[did], msg, base58.b58decode(s))
+            }
+            if p.submitter in valid and len(valid) >= m:
+                body = dict(p.body)
+                body["signatures"] = valid
+                res = self.ledger.submit(body)
+                if res.get("op") == "REPLY":
+                    self.store.close(p.digest, "done", res.get("result"))
+                    self.store.close_origin(p.origin, p.op_index, "superseded")
+                    log.info("%s: applied %s #%d with %d signatures", self.name, p.origin, p.op_index, len(valid))
+                    self._anchor()
+                else:
+                    self.store.close(p.digest, "rejected", res)
+                    log.error("%s: ledger rejected %s #%d: %s", self.name, p.origin, p.op_index, res)
+                continue
+            if p.submitter not in valid and time.time() - p.created > self.cfg.retry_after:
+                if not self.store.has_origin(p.origin, p.op_index, p.attempt + 1):
+                    log.warning("%s: submitter %s silent for %s, retrying with next", self.name, p.submitter, p.origin)
+                    self._sign_op(p.origin, p.seq, p.op_index, IndyOp(p.op, "retry"), p.attempt + 1)
+
+    # ================================================================== 6. reconciliation
+
+    def desired_roles(self) -> dict[str, str | None]:
+        """Indy roles that the registries say should be in force now."""
+        mr = self.chain["MemberRegistry"]
+        desired: dict[str, str | None] = {}
+        for org_id in range(1, mr.functions.orgCount().call() + 1):
+            o = mr.functions.getOrganization(org_id).call()
+            if o[3]:
+                desired[unqualify(o[3])] = "0" if int(o[5]) == 1 else None
+        for i in range(mr.functions.roleCount().call()):
+            k = mr.functions.roleKeys(i).call()
+            r = mr.functions.getRole(k).call()
+            eff = mr.functions.effectiveRole(k).call()
+            desired[unqualify(r[1])] = INDY_ROLE[int(eff)]
+        return desired
+
+    def reconcile(self) -> list[str]:
+        """Compare the ledger with the registries; sign a sync NYM for every role that differs.
+        Only state the agent derives itself from the registries is signed, so a sync request cannot
+        carry anything the DAO (or a still-running guardian freeze) has not decided."""
+        self._last_reconcile = time.monotonic()
+        if self.store.last_seq() < int(self.chain["GovernanceLog"].functions.seq().call()):
+            # do not race ordinary processing; sync only when the agent is caught up
+            self._ingest()
+            self._process()
+        epoch = int(self.chain["GovernanceLog"].functions.seq().call())
+        mismatched = []
+        for did, role in self.desired_roles().items():
+            cur = self.ledger.get_nym(did)
+            cur_role = cur.get("role") if cur else None
+            if cur is None and role is None:
+                continue
+            if cur_role != role:
+                mismatched.append(did)
+                origin = f"sync:{did}:{role}:{epoch}"
+                self._sign_op(origin, None, 0, nym(did, role, None, f"sync {did} -> {role}"), 0)
+        if mismatched:
+            log.info("%s: reconcile found %d mismatch(es)", self.name, len(mismatched))
+        return mismatched
+
+    # ================================================================== 7. anchor
+
+    def _anchor(self) -> None:
+        if not self.cfg.anchor:
+            return
+        seq = self.store.last_seq()
+        if seq <= int(self.store.get("anchored_seq", 0)):
+            return
+        raw = json.dumps({"vdrgov_anchor": {"seq": seq, "block": int(self.store.get("last_seq_block", 0)),
+                                            "chain": self.chain.chain_id}})
+        rid = int(time.time() * 1000)
+        req = build_request(IndyOp({"type": "100", "dest": self.key.did, "raw": raw}, "anchor", governance=False),
+                            self.key.did, rid)
+        body = json.loads(req.body)
+        body["signature"] = base58.b58encode(self.key.sign(req.signature_input)).decode()
+        res = self.ledger.submit(body)
+        if res.get("op") == "REPLY":
+            self.store.put("anchored_seq", seq)
