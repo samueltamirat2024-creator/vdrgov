@@ -52,7 +52,7 @@ work and are not included yet.
 Requirements: Foundry (forge, anvil), solc 0.8.24, Python 3.10 or later.
 
 ```bash
-git clone --recursive <repo>
+git clone --recursive <repo>     # or, from the zip: git submodule update --init --recursive
 cd contracts && forge build && forge test          # 27 contract tests
 cd ../agent && pip install -e ".[test]" && pytest   # 22 agent tests (anvil + Indy simulator)
 python ../bench/e2_lifecycle.py --orgs 5            # E2 gas per operation class
