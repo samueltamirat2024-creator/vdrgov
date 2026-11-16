@@ -32,7 +32,12 @@ GOVERNANCE_RULES: list[tuple[str, str, str, str | None, str]] = [
     (NYM, "ADD", "role", None, "2"),  # new steward
     (NYM, "ADD", "role", None, "101"),  # new endorser
     (NYM, "ADD", "role", None, "201"),  # new network monitor
-    (NYM, "EDIT", "role", "*", "*"),  # any role change
+    # Role changes: indy-node's auth map has no wildcard key for NYM EDIT role, only explicit
+    # transitions ('1--EDIT--role--0--2', ...); "" is the identity owner (no role).
+    *[(NYM, "EDIT", "role", _old, _new)
+      for _old in ("0", "2", "101", "201", "")
+      for _new in ("0", "2", "101", "201", "")
+      if _old != _new],
     (NODE, "ADD", "services", None, "['VALIDATOR']"),
     (NODE, "EDIT", "services", "['VALIDATOR']", "[]"),
     (NODE, "EDIT", "services", "[]", "['VALIDATOR']"),

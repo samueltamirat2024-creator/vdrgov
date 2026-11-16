@@ -20,4 +20,8 @@ if [ ! -f /shared/pool_transactions_genesis ]; then
 fi
 generate_indy_pool_transactions --nodes "$NODE_COUNT" --clients 0 --nodeNum "$NODE_NUM" --ips "$NODE_IPS" --network "$NET" >/dev/null
 cp /shared/pool_transactions_genesis /shared/domain_transactions_genesis /var/lib/indy/$NET/
-exec start_indy_node "Node$NODE_NUM" 0.0.0.0 9701 0.0.0.0 9702
+# generate_indy_pool_transactions assigns NodeN the ports 9699+2N (node) and 9700+2N (client)
+# in the pool genesis, even when every node has its own IP; listen on exactly those.
+NODE_PORT=$((9699 + 2 * NODE_NUM))
+CLIENT_PORT=$((NODE_PORT + 1))
+exec start_indy_node "Node$NODE_NUM" 0.0.0.0 "$NODE_PORT" 0.0.0.0 "$CLIENT_PORT"
