@@ -30,7 +30,7 @@ work and are not included yet.
 | `agent/vdrgov/store.py` | Persistent agent state for exactly-once application | WP5 |
 | `agent/vdrgov/dao.py`, `testbed.py`, `cli.py` | Member client, testbed generation and deployment, command line | tooling |
 | `testbed/` | Docker testbed: 4 Besu QBFT validators, 4 Indy nodes, relay, 5 agents | test environment |
-| `bench/` | Evaluation harness (E2 so far) and results | E1 to E8 |
+| `bench/` | Evaluation harness (E2 gas, E3 live latency so far) and results | E1 to E8 |
 
 ## Design properties and where they are enforced
 
@@ -82,12 +82,29 @@ starts the relay and five agents. Keys in `testbed/local` are development keys i
   configures seven operation classes).
 - E2 gas per stage with 5 members (`bench/results/e2_anvil_5orgs.csv`): propose 0.32M to 0.70M,
   four votes about 0.28M in total, queue about 0.08M, execute 0.08M to 0.40M depending on class.
+  Reproduced on the testbed host (`e2_server_5orgs.csv`): identical except calldata-dependent
+  MEMBERSHIP figures (random admitted address).
+- E3 on the Docker testbed (4 Besu QBFT validators with 2 s blocks, 4-node indy-node 1.13.2 pool,
+  5 agents, M = 4), `bench/e3_live.py`, ROLES proposals granting ENDORSER
+  (`bench/results/e3_live_5orgs.csv`, 5 runs): governance on Besu (propose to execute, voting
+  period 10 blocks, no timelock) 28.4 s to 30.2 s; enforcement on Indy after execution median
+  1.6 s, max 2.6 s; end to end median 30.6 s. Every NYM carried 4 or 5 agent signatures.
+- Fewer than M agents (`bench/results/e3_minority.csv`): with org4 and org5 stopped the executed
+  proposal did not reach Indy within 120 s; after restarting them it was applied once, with
+  4 signatures, about 2.5 minutes later.
 
 ## Status and known limitations
 
-- The Docker testbed files (`testbed/docker`) were written but not run in the build environment,
-  which had no Docker daemon. Running `testbed/up.sh` against a real Indy pool is the first
-  Gate 1 task; expect to adjust the Indy image and genesis steps.
+- The Docker testbed runs (`testbed/up.sh 5` on an Ubuntu x86_64 host; the Indy image is amd64
+  only). Fixes found on the first run: Indy nodes must listen on the ports the pool genesis
+  assigns (9699+2N, 9700+2N); indy-node has no wildcard AUTH_RULE for NYM role edits, so each
+  transition is set explicitly; web3 needs the POA extraData middleware for QBFT blocks.
+  `up.sh` waits a fixed 20 s for the Indy pool; rerun step 5 by hand if the bootstrap reports
+  "No consensus from verifiers".
+- Recovery after losing quorum is slow (minutes): while fewer than M agents run, the others retry
+  with the next submitter every `retry_after` seconds, spreading signatures over attempts that
+  restarted agents must converge on. A sync request signed during the outage stays pending after
+  the change lands (harmless; not yet closed by reconciliation).
 - End-to-end tests use `SimulatedIndyLedger`, which applies indy-node's request serialization,
   ed25519 multi-signature checks, AUTH_RULE role and sig_count constraints and reqId replay
   protection. It does not reproduce consensus, catch-up or every default AUTH_RULE of indy-node.
