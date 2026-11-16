@@ -10,6 +10,7 @@ from typing import Any
 
 from web3 import Web3
 from web3.contract import Contract
+from web3.middleware import ExtraDataToPOAMiddleware
 
 CONTRACT_NAMES = (
     "GovernanceLog",
@@ -54,6 +55,9 @@ class Chain:
         if not isinstance(deployment, dict):
             deployment = json.loads(Path(deployment).read_text())
         w3 = Web3(Web3.HTTPProvider(rpc_url, request_kwargs={"timeout": 30}))
+        # Besu QBFT keeps validators and seals in extraData (> 32 bytes); without this middleware
+        # web3 rejects every block it reads (get_block, and fee defaults when building transactions).
+        w3.middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
         contracts = {
             n: w3.eth.contract(address=Web3.to_checksum_address(deployment[n]), abi=load_abi(n, artifacts))
             for n in CONTRACT_NAMES
