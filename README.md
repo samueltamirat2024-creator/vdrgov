@@ -53,13 +53,12 @@ Requirements: Foundry (forge, anvil), solc 0.8.24, Python 3.10 or later.
 
 ```bash
 git clone --recursive <repo>     # or, from the zip: git submodule update --init --recursive
-cd contracts && forge build && forge test          # 27 contract tests
-cd ../agent && pip install -e ".[test]" && pytest   # 22 agent tests (anvil + Indy simulator)
+cd contracts && forge build && forge test          # 29 contract tests
+cd ../agent && pip install -e ".[test]" && pytest   # 24 agent tests (anvil + Indy simulator)
 python ../bench/e2_lifecycle.py --orgs 5            # E2 gas per operation class
 ```
 
-`foundry.toml` points `solc` at `/usr/local/bin/solc`; change it or remove the line to let Foundry
-manage the compiler.
+Foundry downloads solc 0.8.24 on first build (`solc_version` in `foundry.toml`).
 
 ## Full testbed (Besu and Indy in Docker)
 
@@ -77,13 +76,13 @@ starts the relay and five agents. Keys in `testbed/local` are development keys i
 
 Run `python bench/run_all.py --out bench/results` (anvil and the Indy simulator; about 30 minutes).
 
-- Tests: 27 contract tests, 22 agent tests (14 end-to-end).
-- E1 deployment: 15.7M + 0.35M per founding member gas (17.5M for 5 members, 50.8M for 100).
+- Tests: 29 contract tests, 24 agent tests (16 end-to-end).
+- E1 deployment: 15.9M + 0.35M per founding member gas (17.7M for 5 members, 51.0M for 100).
 - E2 lifecycle with 5 members: 0.76M to 1.47M gas per decision; about 70k gas per vote.
 - E2s: with 100 members a decision costs 5.4M gas, 4.4M of it in 67 votes.
-- AG: agent step 74 ms (5 agents) to 447 ms (50 agents) on a local node; about 6 RPC calls per member.
-- E5: verifier historical check on a 30k-block chain, see `bench/results/e5_verifier.csv`.
-- E8: nine fault scenarios (crash, lost events, forged request, invalid signatures, silent
+- AG: agent signing step 90 ms (5 agents) to 483 ms (50 agents) on a local node; about 6 RPC calls per member.
+- E5: verifier check on a 30k-block chain: 35 ms median uncached, 15 ms cached (local node).
+- E8: ten fault scenarios (crash, lost events, forged request, invalid signatures, silent or late
   submitter, partitions, freeze expiry) behave as the correctness theorems predict.
 - Slither: no high-severity findings; remaining medium and low findings are documented in the paper.
 

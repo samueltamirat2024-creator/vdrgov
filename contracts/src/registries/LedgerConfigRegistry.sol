@@ -4,6 +4,10 @@ pragma solidity ^0.8.24;
 import {Governed} from "../common/Governed.sol";
 import {GovernanceLog} from "../common/GovernanceLog.sol";
 
+interface IMemberCount {
+    function activeOrganizationCount() external view returns (uint256);
+}
+
 /// @title LedgerConfigRegistry
 /// @notice Ledger parameters and upgrades decided by the DAO: the Indy multi-signature threshold
 ///         M used by Governance Agents, pool write freeze, transaction author agreement and
@@ -32,13 +36,18 @@ contract LedgerConfigRegistry is Governed {
     event TaaSet(uint256 indexed seq, string version, bytes32 textHash, uint64 ratificationTs);
     event UpgradeScheduled(uint256 indexed seq, uint256 indexed index, string version, bool cancel);
 
-    constructor(GovernanceLog log_, uint8 initialThreshold) Governed(log_) {
+    IMemberCount public immutable members;
+
+    constructor(GovernanceLog log_, uint8 initialThreshold, IMemberCount members_) Governed(log_) {
         if (initialThreshold == 0) revert InvalidThreshold(initialThreshold);
         indyThreshold = initialThreshold;
+        members = members_;
     }
 
+    /// @notice M must stay between 1 and the number of active members, otherwise the agents could
+    ///         never collect enough signatures again (including for a later change of M).
     function setIndyThreshold(uint8 m) external onlyGovernance {
-        if (m == 0) revert InvalidThreshold(m);
+        if (m == 0 || m > members.activeOrganizationCount()) revert InvalidThreshold(m);
         indyThreshold = m;
         emit IndyThresholdSet(log.next(), m);
     }

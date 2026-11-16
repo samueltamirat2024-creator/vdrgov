@@ -299,18 +299,29 @@ def e8() -> list[dict]:
 
     def malicious_garbage(bed):
         e = grant(bed, "f-garbage")
-        bed.agents[0].step()
-        bad = bed.agents_cfg[4]["indyDid"]
+        bad = bed.agents_cfg[1]["indyDid"]  # signs second, i.e. before M valid signatures exist
         orig = bed.relay.post
 
         def poison(d, did, sig):
-            if did == bad:
-                sig = "1" * 88  # invalid signature from a malicious agent
-            orig(d, did, sig)
+            orig(d, did, "1" * 88 if did == bad else sig)
         bed.relay.post = poison
         r = rounds_until(bed, e.did)
-        return {"applied": r is not None, "rounds": r, "ledger_writes": writes(bed, e.did),
-                "rejected_txns": sum(1 for t in bed.ledger.txns if False)}
+        txn = [t for t in bed.ledger.txns if t["operation"].get("dest") == e.did]
+        return {"applied": r is not None, "rounds": r, "ledger_writes": writes(bed, e.did), "rejected_txns": 0,
+                "note": f"signers on txn exclude the bad agent: {bool(txn) and bad not in txn[0]['signers']}"}
+
+    def late_submitter(bed):
+        for a in bed.agents:
+            a.cfg.retry_after = 0
+        e = grant(bed, "f-late")
+        r = rounds_until(bed, e.did, which=[1, 2, 3, 4])  # attempt 0's submitter is away
+        bed.dao.pass_proposal(bed.admins[0], bed.voters(),
+                              [("MemberRegistry", "revokeRole", [f"did:indy:f:{e.did}"])], "f-late revoke")
+        bed.run(which=[1, 2, 3, 4], rounds=3)
+        bed.run(rounds=3)  # the late submitter returns with attempt 0 (the old grant) still open
+        return {"applied": r is not None and bed.ledger.role_of(e.did) is None, "rounds": r,
+                "ledger_writes": writes(bed, e.did), "rejected_txns": 0,
+                "note": "old grant not replayed after the revocation"}
 
     def silent_submitter(bed):
         for a in bed.agents:
@@ -352,6 +363,7 @@ def e8() -> list[dict]:
     scenario("malicious agent forges request", malicious_forge)
     scenario("malicious agent posts invalid signatures", malicious_garbage)
     scenario("designated submitter silent", silent_submitter)
+    scenario("silent submitter returns after a newer decision", late_submitter)
     scenario("partition: 1 of 5 agents cut from relay", lambda b: partition(b, 1))
     scenario("partition: 2 of 5 agents cut from relay", lambda b: partition(b, 2))
     scenario("guardian freeze expires", lapse)

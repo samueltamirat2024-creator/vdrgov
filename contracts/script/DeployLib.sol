@@ -5,7 +5,7 @@ import {GovernanceLog} from "../src/common/GovernanceLog.sol";
 import {MemberRegistry} from "../src/registries/MemberRegistry.sol";
 import {AuthRuleRegistry} from "../src/registries/AuthRuleRegistry.sol";
 import {TrustRegistry} from "../src/registries/TrustRegistry.sol";
-import {LedgerConfigRegistry} from "../src/registries/LedgerConfigRegistry.sol";
+import {LedgerConfigRegistry, IMemberCount} from "../src/registries/LedgerConfigRegistry.sol";
 import {ThresholdPolicy} from "../src/governance/ThresholdPolicy.sol";
 import {GuardianModule} from "../src/governance/GuardianModule.sol";
 import {VDRGovernor} from "../src/governance/VDRGovernor.sol";
@@ -47,7 +47,7 @@ abstract contract DeployLib {
         d.members = new MemberRegistry(d.log);
         d.rules = new AuthRuleRegistry(d.log);
         d.trust = new TrustRegistry(d.log);
-        d.ledger = new LedgerConfigRegistry(d.log, c.indyThreshold);
+        d.ledger = new LedgerConfigRegistry(d.log, c.indyThreshold, IMemberCount(address(d.members)));
         d.policy = new ThresholdPolicy(d.log);
 
         address[] memory gTargets = new address[](2);

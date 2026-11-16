@@ -70,8 +70,19 @@ abstract contract Governed {
         emit MaxEmergencyDurationChanged(log.next(), duration);
     }
 
-    function _checkEmergencyBound(uint64 until) internal view {
+    /// @notice Earliest time at which a target may be frozen again by the guardian. After a freeze
+    ///         ending at `until`, the target cannot be frozen again before `until + maxEmergencyDuration`,
+    ///         so the guardian can keep a target frozen for at most half of any period without a DAO
+    ///         decision, and repeated freezes cannot extend one suspension.
+    mapping(bytes32 => uint64) public freezeAllowedAfter;
+
+    error FreezeCoolingDown(bytes32 target, uint64 allowedAfter);
+
+    function _checkEmergencyBound(bytes32 target, uint64 until) internal {
         uint64 maxUntil = uint64(block.timestamp) + maxEmergencyDuration;
         if (until > maxUntil || until <= block.timestamp) revert SuspensionTooLong(until, maxUntil);
+        uint64 allowed = freezeAllowedAfter[target];
+        if (block.timestamp < allowed) revert FreezeCoolingDown(target, allowed);
+        freezeAllowedAfter[target] = until + maxEmergencyDuration;
     }
 }
