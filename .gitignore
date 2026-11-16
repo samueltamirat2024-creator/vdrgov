@@ -13,3 +13,5 @@ testbed/docker/.env
 __pycache__/
 *.sqlite
 .pytest_cache/
+*.egg-info/
+.venv/

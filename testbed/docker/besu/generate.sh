@@ -19,7 +19,8 @@ for k in keys:
 json.dump(base, open(sys.argv[3], "w"), indent=2)
 PY
 docker run --rm -v "$HERE:/data" "$BESU_IMAGE" operator generate-blockchain-config \
-  --config-file=/data/config.json --to=/data/networkFiles --private-key-file-name=key
+  --config-file=/data/config.json --to=/data/networkFiles --private-key-file-name=key \
+  || [ -f "$HERE/networkFiles/genesis.json" ]   # Besu can report "Output directory already exists" after writing the files (seen on Docker Desktop for macOS)
 i=1
 for d in "$HERE"/networkFiles/keys/*/; do
   mkdir -p "$HERE/node$i"; cp "$d"/key "$d"/key.pub "$HERE/node$i/"; i=$((i+1))

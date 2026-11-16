@@ -8,7 +8,7 @@
 x-besu: &besu
   image: ${BESU_IMAGE:-hyperledger/besu:latest}
   command: >
-    --genesis-file=/config/genesis.json --data-path=/data --node-private-key-file=/node/key
+    --genesis-file=/config/genesis.json --data-path=/opt/besu/data --node-private-key-file=/node/key
     --rpc-http-enabled --rpc-http-api=ETH,NET,QBFT,WEB3,TXPOOL --rpc-http-host=0.0.0.0
     --rpc-http-cors-origins=* --host-allowlist=* --min-gas-price=0 --p2p-port=30303
     --bootnodes=${BOOTNODE}
@@ -17,6 +17,7 @@ x-besu: &besu
 
 x-indy: &indy
   build: ./indy
+  platform: linux/amd64
   environment: &indyenv
     NODE_COUNT: "4"
     NODE_IPS: 172.16.239.21,172.16.239.22,172.16.239.23,172.16.239.24

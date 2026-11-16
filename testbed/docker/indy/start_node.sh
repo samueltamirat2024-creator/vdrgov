@@ -5,9 +5,9 @@
 set -euo pipefail
 NET=vdrgov
 : "${NODE_NUM:?}" "${NODE_COUNT:=4}" "${NODE_IPS:?comma separated IPs of all nodes}"
-mkdir -p /etc/indy && cat > /etc/indy/indy_config.py <<CFG
-NETWORK_NAME = '$NET'
-CFG
+# The image's indy_config.py defines LEDGER_DIR, KEYS_DIR, GENESIS_DIR etc.; only set the network.
+mkdir -p /etc/indy && touch /etc/indy/indy_config.py
+grep -q "^NETWORK_NAME = '$NET'" /etc/indy/indy_config.py || echo "NETWORK_NAME = '$NET'" >> /etc/indy/indy_config.py
 if [ ! -f /shared/pool_transactions_genesis ]; then
   if [ "$NODE_NUM" = "1" ]; then
     generate_indy_pool_transactions --nodes "$NODE_COUNT" --clients 0 --nodeNum $(seq -s ' ' 1 "$NODE_COUNT") --ips "$NODE_IPS" --network "$NET"
