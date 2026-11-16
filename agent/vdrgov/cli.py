@@ -50,7 +50,7 @@ def cmd_agent(a) -> None:
     agent = GovernanceAgent(
         me["name"], IndyKey.from_seed(bytes.fromhex(me["seed"])), chain, IndyVdrLedger(str(a.genesis)),
         HttpRelay(a.relay), Store(str(a.state or a.testbed / f"{a.org}.sqlite")),
-        AgentConfig(retry_after=a.retry_after, reconcile_every=a.reconcile_every),
+        AgentConfig(retry_after=a.retry_after, reconcile_every=a.reconcile_every, heartbeat_every=a.heartbeat),
     )
     agent.start()
     while True:
@@ -123,6 +123,7 @@ def main() -> None:
     g.add_argument("--poll", type=float, default=1.0)
     g.add_argument("--retry-after", type=float, default=30.0)
     g.add_argument("--reconcile-every", type=float, default=60.0)
+    g.add_argument("--heartbeat", type=float, default=60.0, help="seconds between status log lines; 0 disables")
     g.set_defaults(fn=cmd_agent)
 
     d = sub.add_parser("indy-genesis-domain")

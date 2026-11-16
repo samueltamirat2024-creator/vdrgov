@@ -45,6 +45,7 @@ class AgentConfig:
     reconcile_every: float = 60.0  # seconds between reconciliations
     anchor: bool = True
     confirmations: int = 0  # blocks to wait before acting on an event
+    heartbeat_every: float = 60.0  # seconds between status log lines (0 disables)
 
 
 class GovernanceAgent:
@@ -70,6 +71,7 @@ class GovernanceAgent:
         self.mapper = Mapper(chain)
         self._backlog: dict[int, GovernanceEvent] = {}
         self._last_reconcile = 0.0
+        self._last_heartbeat = 0.0
         self.refusals: list[str] = []
 
     # ================================================================== lifecycle
@@ -78,7 +80,11 @@ class GovernanceAgent:
         """Start-up rebuild (WP5): reconcile before handling new events."""
         if self.store.get("scanned_block") is None:
             self.store.put("scanned_block", self.chain.deploy_block - 1)
+        log.info("%s: starting as %s; chain %d head %d; governance seq %d; last applied seq %d",
+                 self.name, self.key.did, self.chain.chain_id, self.chain.head(),
+                 int(self.chain["GovernanceLog"].functions.seq().call()), self.store.last_seq())
         self.reconcile()
+        self.heartbeat()
 
     def step(self) -> None:
         self._ingest()
@@ -86,6 +92,15 @@ class GovernanceAgent:
         self._collect_and_submit()
         if time.monotonic() - self._last_reconcile >= self.cfg.reconcile_every:
             self.reconcile()
+        if self.cfg.heartbeat_every and time.monotonic() - self._last_heartbeat >= self.cfg.heartbeat_every:
+            self.heartbeat()
+
+    def heartbeat(self) -> None:
+        """One status line: progress through the governance log and the state of pending requests."""
+        self._last_heartbeat = time.monotonic()
+        log.info("%s: alive; scanned block %s; last applied seq %d; backlog %d; pending %s",
+                 self.name, self.store.get("scanned_block"), self.store.last_seq(), len(self._backlog),
+                 self.store.counts() or "{}")
 
     # ================================================================== 1. ingest + gaps
 

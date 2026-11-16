@@ -235,6 +235,22 @@ class IndyVdrLedger:
         d = json.loads(data) if isinstance(data, str) else data
         return {"verkey": d.get("verkey"), "role": d.get("role")}
 
+    def get_nym_txn(self, did: str) -> dict[str, Any] | None:
+        """The NYM's current role plus the domain ledger transaction that last wrote it, with the DIDs
+        that signed it (used by the E3 evaluation to show M agent signatures on the real pool)."""
+        res = self._run(self._pool.submit_request(vdr_ledger.build_get_nym_request(None, did)))
+        data = res.get("data")
+        if not data:
+            return None
+        d = json.loads(data) if isinstance(data, str) else data
+        seq = int(res.get("seqNo") or d.get("seqNo") or 0)
+        signers: list[str] = []
+        if seq:
+            txn = self._run(self._pool.submit_request(vdr_ledger.build_get_txn_request(None, 1, seq)))
+            sig = (txn.get("data") or {}).get("reqSignature") or {}
+            signers = [v.get("from") for v in sig.get("values", [])]
+        return {"role": d.get("role"), "verkey": d.get("verkey"), "seqNo": seq, "signers": signers}
+
     def get_attrib(self, did: str, raw_name: str) -> dict[str, Any] | None:
         req = vdr_ledger.build_get_attrib_request(None, did, raw_name, None, None)
         res = self._run(self._pool.submit_request(req))
