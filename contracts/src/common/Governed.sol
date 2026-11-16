@@ -13,6 +13,7 @@ abstract contract Governed {
     error NotGuardian(address caller);
     error AlreadyInitialised();
     error SuspensionTooLong(uint64 until, uint64 maxUntil);
+    error ZeroAddress();
 
     /// @notice Default bound on emergency suspensions (proposal: 72 hours).
     uint64 public constant DEFAULT_MAX_EMERGENCY = 72 hours;
@@ -51,6 +52,8 @@ abstract contract Governed {
     /// @notice One-time binding of the Governor and Guardian. Called by the deployment script.
     function bind(address governance_, address guardian_) external {
         if (msg.sender != _deployer || governance != address(0)) revert AlreadyInitialised();
+        // guardian_ may be zero for registries that have no emergency path
+        if (governance_ == address(0)) revert ZeroAddress();
         governance = governance_;
         guardian = guardian_;
         _deployer = address(0);

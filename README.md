@@ -75,13 +75,17 @@ starts the relay and five agents. Keys in `testbed/local` are development keys i
 
 ## Results so far
 
-- Contract tests: 27 passed. Agent tests: 22 passed (14 end-to-end on anvil with the Indy
-  simulator, 8 unit).
-- Deployment with 5 genesis members, policy and guardian configuration: 39 transactions,
-  about 17.4M gas (IChainGov baseline 10.3M to 12.5M; VDRGov deploys six registries and
-  configures seven operation classes).
-- E2 gas per stage with 5 members (`bench/results/e2_anvil_5orgs.csv`): propose 0.32M to 0.70M,
-  four votes about 0.28M in total, queue about 0.08M, execute 0.08M to 0.40M depending on class.
+Run `python bench/run_all.py --out bench/results` (anvil and the Indy simulator; about 30 minutes).
+
+- Tests: 27 contract tests, 22 agent tests (14 end-to-end).
+- E1 deployment: 15.7M + 0.35M per founding member gas (17.5M for 5 members, 50.8M for 100).
+- E2 lifecycle with 5 members: 0.76M to 1.47M gas per decision; about 70k gas per vote.
+- E2s: with 100 members a decision costs 5.4M gas, 4.4M of it in 67 votes.
+- AG: agent step 74 ms (5 agents) to 447 ms (50 agents) on a local node; about 6 RPC calls per member.
+- E5: verifier historical check on a 30k-block chain, see `bench/results/e5_verifier.csv`.
+- E8: nine fault scenarios (crash, lost events, forged request, invalid signatures, silent
+  submitter, partitions, freeze expiry) behave as the correctness theorems predict.
+- Slither: no high-severity findings; remaining medium and low findings are documented in the paper.
 
 ## Status and known limitations
 

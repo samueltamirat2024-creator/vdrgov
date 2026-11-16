@@ -177,6 +177,10 @@ class GovernanceAgent:
         for p in self.store.open_pending():
             sigs = self.relay.get(p.digest)
             msg = build_request(IndyOp(p.op, ""), p.submitter, int(p.body["reqId"])).signature_input
+            if self.key.did not in sigs:
+                # the relay lost our signature (restart, partition): post it again
+                self.relay.post(p.digest, self.key.did, base58.b58encode(self.key.sign(msg)).decode())
+                sigs = self.relay.get(p.digest)
             valid = {
                 did: s for did, s in sigs.items()
                 if did in trustees and keys.verify(did, trustees[did], msg, base58.b58decode(s))

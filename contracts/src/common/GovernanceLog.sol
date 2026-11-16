@@ -18,6 +18,7 @@ contract GovernanceLog {
     event WritersLocked();
 
     constructor(address admin_) {
+        require(admin_ != address(0), "zero admin");
         admin = admin_;
     }
 
