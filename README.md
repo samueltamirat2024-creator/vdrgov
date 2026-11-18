@@ -96,6 +96,21 @@ To start again from scratch: `./testbed/down.sh && rm -rf testbed/local && ./tes
 - Fewer than M agents (`bench/results/e3_minority.csv`): with org4 and org5 stopped the executed
   proposal did not reach Indy within 120 s; 3.2 s after `docker compose start` of the two agents
   (`e3_live.py --recover org4,org5`) it was applied once, with 5 signatures.
+- E6, scale in organizations (`bench/e6_scale.py`, `bench/results/e6_scale.csv`, per-run rows in
+  `bench/results/e6/`; Indy pool fixed at 4 nodes, 5 runs per N, all 20 applied with >= M
+  signatures):
+
+  | N | M | enforcement median (max) | governance median | gas, all votes | testbed up |
+  | --- | --- | --- | --- | --- | --- |
+  | 4 | 3 | 1.60 s (1.61) | 28.4 s | 0.21M | 248 s |
+  | 7 | 5 | 1.63 s (2.15) | 28.3 s | 0.34M | 257 s |
+  | 10 | 7 | 2.15 s (3.19) | 29.3 s | 0.47M | 269 s |
+  | 13 | 9 | 2.21 s (3.19) | 29.1 s | 0.61M | 276 s |
+
+  Vote gas grows linearly (about 68k to 71k per voter); propose, queue and execute gas do not
+  depend on N. Enforcement grows by about 0.6 s from N = 4 to 13, which is one to two polling
+  steps: agents poll every 1 s and `e3_live.py` every 0.5 s, so latencies cluster near 1.1, 1.6,
+  2.1, 2.7 and 3.2 s and differences below 0.5 s are not resolved.
 
 ## Status and known limitations
 
