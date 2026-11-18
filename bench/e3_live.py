@@ -25,6 +25,7 @@ import argparse
 import csv
 import json
 import math
+import statistics
 import subprocess
 import sys
 import time
@@ -171,10 +172,10 @@ def main() -> None:
         w.writerows(rows)
     done = [r for r in rows if r["applied"]]
     if done:
-        enf = sorted(r["t_enforce"] for r in done)
-        tot = sorted(r["t_total"] for r in done)
-        print(f"enforcement latency: median {enf[len(enf) // 2]:.1f}s, max {enf[-1]:.1f}s; "
-              f"end-to-end: median {tot[len(tot) // 2]:.1f}s, max {tot[-1]:.1f}s")
+        enf = [r["t_enforce"] for r in done]
+        tot = [r["t_total"] for r in done]
+        print(f"enforcement latency: median {statistics.median(enf):.1f}s, max {max(enf):.1f}s; "
+              f"end-to-end: median {statistics.median(tot):.1f}s, max {max(tot):.1f}s")
     print(f"wrote {len(rows)} rows to {a.out}; {'OK' if not failures else f'{failures} FAILED'}")
     sys.exit(1 if failures else 0)
 
