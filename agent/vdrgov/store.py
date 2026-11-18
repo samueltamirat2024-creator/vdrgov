@@ -69,12 +69,20 @@ class Store:
             self._db.execute("INSERT OR REPLACE INTO meta(k,v) VALUES('last_seq_block',?)", (json.dumps(block),))
             self._db.execute("COMMIT")
 
+    def block_of_origin(self, origin: str) -> int | None:
+        """Governance block at which the change behind a pending request was read."""
+        with self._lock:
+            r = self._db.execute("SELECT v FROM meta WHERE k=?", (f"block:{origin}",)).fetchone()
+        return json.loads(r[0]) if r else None
+
     def processed(self) -> list[tuple]:
         with self._lock:
             return self._db.execute("SELECT seq, kind, detail FROM processed ORDER BY seq").fetchall()
 
     # ------------------------------------------------------------------ pending requests
-    def add_pending(self, p: Pending) -> bool:
+    def add_pending(self, p: Pending, at_block: int | None = None) -> bool:
+        if at_block is not None:
+            self.put(f"block:{p.origin}", at_block)
         with self._lock:
             cur = self._db.execute(
                 "INSERT OR IGNORE INTO pending VALUES(?,?,?,?,?,?,?,?,?,?,?,NULL)",

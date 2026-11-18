@@ -27,26 +27,33 @@ NYM, NODE, ATTRIB, TAA, POOL_UPGRADE, POOL_CONFIG, AUTH_RULE = "1", "0", "100", 
 
 # Governance transaction rules whose signature count follows the DAO threshold M
 # (txn type, action, field, old value, new value). Extend to match the pool's AUTH_RULE set.
-GOVERNANCE_RULES: list[tuple[str, str, str, str | None, str]] = [
-    (NYM, "ADD", "role", None, "0"),  # new trustee
-    (NYM, "ADD", "role", None, "2"),  # new steward
-    (NYM, "ADD", "role", None, "101"),  # new endorser
-    (NYM, "ADD", "role", None, "201"),  # new network monitor
-    # Role changes: indy-node's auth map has no wildcard key for NYM EDIT role, only explicit
-    # transitions ('1--EDIT--role--0--2', ...); "" is the identity owner (no role).
-    *[(NYM, "EDIT", "role", _old, _new)
-      for _old in ("0", "2", "101", "201", "")
-      for _new in ("0", "2", "101", "201", "")
-      if _old != _new],
-    (NODE, "ADD", "services", None, "['VALIDATOR']"),
-    (NODE, "EDIT", "services", "['VALIDATOR']", "[]"),
-    (NODE, "EDIT", "services", "[]", "['VALIDATOR']"),
-    (POOL_UPGRADE, "ADD", "action", None, "start"),
-    (POOL_UPGRADE, "EDIT", "action", "start", "cancel"),
-    (POOL_CONFIG, "EDIT", "action", "*", "*"),
-    (AUTH_RULE, "EDIT", "*", "*", "*"),
-    (TAA, "ADD", "*", None, "*"),
-]
+POOL_RESTART, LEDGERS_FREEZE, TAA_AML, TAA_DISABLE, AUTH_RULES = "118", "9", "5", "8", "122"
+_ROLES = ["0", "2", "101", "201"]
+
+# Every authorization-map key that changes governance state. Each one is set to "M Trustee
+# signatures" at bootstrap and rewritten when M changes. Keys follow indy-node's default AUTH_MAP
+# (old value "" = no role); validate this list against the target indy-node version on a real pool,
+# because any governance key left out keeps Indy's default of one Trustee signature.
+GOVERNANCE_RULES: list[tuple[str, str, str, str | None, str]] = (
+    [(NYM, "ADD", "role", None, r) for r in _ROLES]
+    + [(NYM, "EDIT", "role", o, n) for o in _ROLES + [""] for n in _ROLES + [""] if o != n]
+    + [
+        (NODE, "ADD", "services", None, "['VALIDATOR']"),
+        (NODE, "EDIT", "services", "['VALIDATOR']", "[]"),
+        (NODE, "EDIT", "services", "[]", "['VALIDATOR']"),
+        (POOL_UPGRADE, "ADD", "action", None, "start"),
+        (POOL_UPGRADE, "EDIT", "action", "start", "cancel"),
+        (POOL_CONFIG, "EDIT", "action", "*", "*"),
+        (POOL_RESTART, "ADD", "action", None, "*"),
+        (LEDGERS_FREEZE, "ADD", "*", None, "*"),
+        (AUTH_RULE, "EDIT", "*", "*", "*"),
+        (AUTH_RULES, "EDIT", "*", "*", "*"),
+        (TAA, "ADD", "*", None, "*"),
+        (TAA, "EDIT", "*", "*", "*"),
+        (TAA_AML, "ADD", "*", None, "*"),
+        (TAA_DISABLE, "ADD", "*", None, "*"),
+    ]
+)
 
 
 @dataclass(frozen=True)

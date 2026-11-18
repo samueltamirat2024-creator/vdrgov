@@ -7,6 +7,7 @@ import {MemberRegistry} from "../src/registries/MemberRegistry.sol";
 import {AuthRuleRegistry} from "../src/registries/AuthRuleRegistry.sol";
 import {TrustRegistry} from "../src/registries/TrustRegistry.sol";
 import {ThresholdPolicy} from "../src/governance/ThresholdPolicy.sol";
+import {LedgerConfigRegistry} from "../src/registries/LedgerConfigRegistry.sol";
 import {VDRGovernor} from "../src/governance/VDRGovernor.sol";
 import {Governed} from "../src/common/Governed.sol";
 
@@ -194,5 +195,19 @@ contract GovernanceTest is VDRGovTestBase {
         (address[] memory t,, bytes[] memory c,) = d.governor.proposalDetails(id);
         assertEq(t[0], address(d.members));
         assertEq(keccak256(c[0]), keccak256(data));
+    }
+
+    function test_indyThresholdBoundedByActiveMembers() public {
+        (address[] memory t, uint256[] memory v, bytes[] memory c) =
+            _one(address(d.ledger), abi.encodeCall(LedgerConfigRegistry.setIndyThreshold, (6)));
+        uint256 id = _propose(t, v, c, "M=6");
+        _vote(id, 4, 0);
+        bytes32 dh = keccak256(bytes("M=6"));
+        d.governor.queue(t, v, c, dh);
+        vm.warp(d.governor.proposalEta(id));
+        vm.expectRevert(); // 6 > 5 active members
+        d.governor.execute(t, v, c, dh);
+        _pass(address(d.ledger), abi.encodeCall(LedgerConfigRegistry.setIndyThreshold, (5)), "M=5");
+        assertEq(d.ledger.indyThreshold(), 5);
     }
 }

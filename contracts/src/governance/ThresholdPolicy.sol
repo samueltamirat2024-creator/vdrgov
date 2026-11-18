@@ -72,7 +72,7 @@ contract ThresholdPolicy is Governed {
     }
 
     function classify(address[] calldata targets, bytes[] calldata calldatas) external view returns (uint8 cls) {
-        uint8 bestRank;
+        uint8 bestRank = 0;
         bool first = true;
         for (uint256 i = 0; i < targets.length; ++i) {
             bytes4 sel = calldatas[i].length >= 4 ? bytes4(calldatas[i][:4]) : bytes4(0);

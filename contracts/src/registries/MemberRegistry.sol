@@ -216,7 +216,7 @@ contract MemberRegistry is Governed, IVotes, IERC6372 {
     /// @notice Guardian may only freeze, for a bounded time. The freeze lapses automatically.
     function freezeDid(bytes32 didHash, uint64 until) external onlyGuardian {
         if (_roles[didHash].role == ROLE_NONE) revert UnknownDid(didHash);
-        _checkEmergencyBound(until);
+        _checkEmergencyBound(didHash, until);
         (uint8 status,) = StatusLib.unpack(_didStatus[didHash].current());
         _didStatus[didHash].write(status, until);
         emit DidFrozen(log.next(), didHash, until);

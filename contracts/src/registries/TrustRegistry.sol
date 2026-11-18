@@ -78,7 +78,7 @@ contract TrustRegistry is Governed {
 
     function freezeIssuer(bytes32 didHash, uint64 until) external onlyGuardian {
         _issuerOrRevert(didHash);
-        _checkEmergencyBound(until);
+        _checkEmergencyBound(didHash, until);
         (uint8 status,) = StatusLib.unpack(_issuerStatus[didHash].current());
         _issuerStatus[didHash].write(status, until);
         emit IssuerFrozen(log.next(), didHash, until);

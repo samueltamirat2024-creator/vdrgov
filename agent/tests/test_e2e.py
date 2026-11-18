@@ -236,3 +236,27 @@ def test_agents_anchor_progress_on_indy(tb):
     tb.run()
     anchored = [anchor_of(tb.ledger, a["indyDid"]) for a in tb.agents_cfg]
     assert any(x and x["seq"] >= tb.chain.genesis_seq + 1 for x in anchored)
+
+
+def test_late_submitter_does_not_replay_outdated_request(tb):
+    for a in tb.agents:
+        a.cfg.retry_after = 0
+    grant_endorser(tb)
+    tb.run(which=[1, 2, 3, 4], rounds=4)  # org1 (submitter of attempt 0) is away; attempt 1 applies
+    assert tb.ledger.role_of(ENDORSER.did) == "101"
+    tb.dao.pass_proposal(tb.admins[0], tb.admins[:4], [("MemberRegistry", "revokeRole", [ENDORSER_DID])], "revoke")
+    tb.run(which=[1, 2, 3, 4], rounds=4)
+    assert tb.ledger.role_of(ENDORSER.did) is None
+    tb.run(rounds=4)  # org1 returns with the old grant (attempt 0) still pending
+    assert tb.ledger.role_of(ENDORSER.did) is None, "an outdated grant must not undo the revocation"
+
+
+def test_single_trustee_cannot_change_any_role(tb):
+    victim = tb.agents_cfg[1]["indyDid"]
+    k = IndyKey.from_seed(bytes.fromhex(tb.agents_cfg[0]["seed"]))
+    for role in (None, "2", "101", "201"):
+        req = build_request(nym(victim, role), k.did, 9000 + (int(role) if role else 0))
+        body = json.loads(req.body)
+        body["signatures"] = {k.did: base58.b58encode(k.sign(req.signature_input)).decode()}
+        assert tb.ledger.submit(body)["op"] == "REJECT"
+    assert tb.ledger.role_of(victim) == "0"

@@ -159,4 +159,29 @@ contract EmergencyTest is VDRGovTestBase {
         assertEq(r2, 0);
         assertEq(s2, StatusLib.REVOKED);
     }
+
+    function test_guardianCannotChainFreezes() public {
+        uint64 until = uint64(vm.getBlockTimestamp() + 72 hours);
+        _guardianRun(address(d.members), abi.encodeCall(MemberRegistry.freezeDid, (endorserHash, until)));
+        // a second freeze before the cooling period has passed is refused
+        vm.warp(until - 1);
+        vm.prank(guardians[0]);
+        bytes32 id = d.guardian.propose(
+            address(d.members), abi.encodeCall(MemberRegistry.freezeDid, (endorserHash, uint64(until + 72 hours)))
+        );
+        vm.prank(guardians[1]);
+        d.guardian.approve(id);
+        vm.prank(guardians[2]);
+        d.guardian.approve(id);
+        vm.prank(guardians[0]);
+        vm.expectRevert(); // FreezeCoolingDown, wrapped in CallFailed
+        d.guardian.execute(id);
+        // allowed again once the cooling period (one more emergency bound) has passed
+        vm.warp(until + 72 hours);
+        _guardianRun(
+            address(d.members),
+            abi.encodeCall(MemberRegistry.freezeDid, (endorserHash, uint64(vm.getBlockTimestamp() + 1 hours)))
+        );
+        assertEq(d.members.effectiveRole(endorserHash), 0);
+    }
 }

@@ -13,6 +13,7 @@ abstract contract Governed {
     error NotGuardian(address caller);
     error AlreadyInitialised();
     error SuspensionTooLong(uint64 until, uint64 maxUntil);
+    error ZeroAddress();
 
     /// @notice Default bound on emergency suspensions (proposal: 72 hours).
     uint64 public constant DEFAULT_MAX_EMERGENCY = 72 hours;
@@ -51,6 +52,8 @@ abstract contract Governed {
     /// @notice One-time binding of the Governor and Guardian. Called by the deployment script.
     function bind(address governance_, address guardian_) external {
         if (msg.sender != _deployer || governance != address(0)) revert AlreadyInitialised();
+        // guardian_ may be zero for registries that have no emergency path
+        if (governance_ == address(0)) revert ZeroAddress();
         governance = governance_;
         guardian = guardian_;
         _deployer = address(0);
@@ -67,8 +70,19 @@ abstract contract Governed {
         emit MaxEmergencyDurationChanged(log.next(), duration);
     }
 
-    function _checkEmergencyBound(uint64 until) internal view {
+    /// @notice Earliest time at which a target may be frozen again by the guardian. After a freeze
+    ///         ending at `until`, the target cannot be frozen again before `until + maxEmergencyDuration`,
+    ///         so the guardian can keep a target frozen for at most half of any period without a DAO
+    ///         decision, and repeated freezes cannot extend one suspension.
+    mapping(bytes32 => uint64) public freezeAllowedAfter;
+
+    error FreezeCoolingDown(bytes32 target, uint64 allowedAfter);
+
+    function _checkEmergencyBound(bytes32 target, uint64 until) internal {
         uint64 maxUntil = uint64(block.timestamp) + maxEmergencyDuration;
         if (until > maxUntil || until <= block.timestamp) revert SuspensionTooLong(until, maxUntil);
+        uint64 allowed = freezeAllowedAfter[target];
+        if (block.timestamp < allowed) revert FreezeCoolingDown(target, allowed);
+        freezeAllowedAfter[target] = until + maxEmergencyDuration;
     }
 }

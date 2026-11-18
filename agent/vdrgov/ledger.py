@@ -123,8 +123,9 @@ class SimulatedIndyLedger:
         for (rt, ra, rf, ro, rn), c in self.rules.items():
             if rt == t and ra == action and _match(fld, rf) and (ra == "ADD" or _match(old, ro)) and _match(new, rn):
                 return c
-        # default for anything without a rule: M trustees
-        return {"constraint_id": "ROLE", "role": "0", "sig_count": self.threshold, "need_to_be_owner": False}
+        # like indy-node, a key without an explicit rule falls back to one Trustee signature, so a
+        # governance key missing from the bootstrap shows up as a single-key path in tests
+        return {"constraint_id": "ROLE", "role": "0", "sig_count": 1, "need_to_be_owner": False}
 
     def _check(self, c: dict[str, Any], signers: set[str], owner: str | None) -> None:
         if c.get("need_to_be_owner") and owner not in signers:

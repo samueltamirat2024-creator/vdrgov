@@ -85,9 +85,9 @@ contract GuardianModule is Governed {
         if (a.executed) revert AlreadyExecuted(id);
         if (a.approvals < threshold) revert NotEnoughApprovals(a.approvals, threshold);
         a.executed = true;
+        emit ActionExecuted(id, a.target, a.data);
         (bool ok, bytes memory ret) = a.target.call(a.data);
         if (!ok) revert CallFailed(ret);
-        emit ActionExecuted(id, a.target, a.data);
     }
 
     function committee() external view returns (address[] memory) {

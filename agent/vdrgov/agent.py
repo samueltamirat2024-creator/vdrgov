@@ -72,6 +72,7 @@ class GovernanceAgent:
         self._backlog: dict[int, GovernanceEvent] = {}
         self._last_reconcile = 0.0
         self._last_heartbeat = 0.0
+        self._tried: dict[str, int] = {}
         self.refusals: list[str] = []
 
     # ================================================================== lifecycle
@@ -139,17 +140,18 @@ class GovernanceAgent:
                 continue
             ops = self.mapper.ops_for(ev, auth)
             for i, op in enumerate(ops):
-                self._sign_op(f"seq:{ev.seq}", ev.seq, i, op, attempt=0)
+                self._sign_op(f"seq:{ev.seq}", ev.seq, i, op, attempt=0, at_block=ev.block)
             self.store.mark_processed(
                 ev.seq, ev.block, ev.tx_hash, auth.kind, f"{auth.function} -> {len(ops)} op(s)"
             )
 
-    def _submitters(self) -> list[str]:
-        """Active agents' DIDs ordered by organization id (deterministic across agents)."""
+    def _submitters(self, at_block: int | str = "latest") -> list[str]:
+        """Active agents' DIDs ordered by organization id, read at the block of the change so that
+        every agent derives the same order whenever it processes the change."""
         mr = self.chain["MemberRegistry"]
         out = []
-        for org_id in range(1, mr.functions.orgCount().call() + 1):
-            o = mr.functions.getOrganization(org_id).call()
+        for org_id in range(1, mr.functions.orgCount().call(block_identifier=at_block) + 1):
+            o = mr.functions.getOrganization(org_id).call(block_identifier=at_block)
             if int(o[5]) == 1 and o[3]:
                 out.append(unqualify(o[3]))
         return out
@@ -163,10 +165,13 @@ class GovernanceAgent:
                 out[unqualify(o[3])] = o[4]
         return out
 
-    def _sign_op(self, origin: str, seq: int | None, index: int, op: IndyOp, attempt: int) -> None:
+    def _sign_op(self, origin: str, seq: int | None, index: int, op: IndyOp, attempt: int,
+                 at_block: int | None = None) -> None:
         if self.store.has_origin(origin, index, attempt):
             return  # already signed before a restart: exactly once
-        submitters = self._submitters()
+        if at_block is None:
+            at_block = self.store.block_of_origin(origin)
+        submitters = self._submitters(at_block if at_block is not None else "latest")
         if not submitters:
             return
         submitter = submitters[attempt % len(submitters)]
@@ -180,7 +185,7 @@ class GovernanceAgent:
         now = time.time()
         body = json.loads(req.body)
         self.store.add_pending(Pending(digest, origin, seq, index, attempt, submitter, body, op.operation,
-                                       "pending", now, now))
+                                       "pending", now, now), at_block=at_block)
         self.relay.post(digest, self.key.did, sig)
         log.info("%s: signed %s #%d attempt %d (%s)", self.name, origin, index, attempt, op.note)
 
@@ -192,19 +197,34 @@ class GovernanceAgent:
         for p in self.store.open_pending():
             sigs = self.relay.get(p.digest)
             msg = build_request(IndyOp(p.op, ""), p.submitter, int(p.body["reqId"])).signature_input
+            if self.key.did not in sigs:
+                # the relay lost our signature (restart, partition): post it again
+                self.relay.post(p.digest, self.key.did, base58.b58encode(self.key.sign(msg)).decode())
+                sigs = self.relay.get(p.digest)
             valid = {
                 did: s for did, s in sigs.items()
                 if did in trustees and keys.verify(did, trustees[did], msg, base58.b58decode(s))
             }
-            if p.submitter in valid and len(valid) >= m:
+            if p.submitter in valid and len(valid) >= m and len(valid) > self._tried.get(p.digest, 0):
+                if self._is_stale(p.op):
+                    # a newer decision changed the same entry: never submit an outdated request
+                    self.store.close(p.digest, "stale")
+                    self.store.close_origin(p.origin, p.op_index, "stale")
+                    log.warning("%s: %s #%d superseded by a newer decision, not submitted", self.name, p.origin, p.op_index)
+                    continue
                 body = dict(p.body)
                 body["signatures"] = valid
                 res = self.ledger.submit(body)
+                self._tried[p.digest] = len(valid)
                 if res.get("op") == "REPLY":
                     self.store.close(p.digest, "done", res.get("result"))
                     self.store.close_origin(p.origin, p.op_index, "superseded")
                     log.info("%s: applied %s #%d with %d signatures", self.name, p.origin, p.op_index, len(valid))
                     self._anchor()
+                elif "needs" in str(res.get("reason", "")) or "signature" in str(res.get("reason", "")).lower():
+                    # not enough signatures for the ledger's current rule (e.g. while M is being
+                    # changed): keep the request open and resubmit when more signatures arrive
+                    log.warning("%s: ledger wants more signatures for %s #%d: %s", self.name, p.origin, p.op_index, res)
                 else:
                     self.store.close(p.digest, "rejected", res)
                     log.error("%s: ledger rejected %s #%d: %s", self.name, p.origin, p.op_index, res)
@@ -213,6 +233,13 @@ class GovernanceAgent:
                 if not self.store.has_origin(p.origin, p.op_index, p.attempt + 1):
                     log.warning("%s: submitter %s silent for %s, retrying with next", self.name, p.submitter, p.origin)
                     self._sign_op(p.origin, p.seq, p.op_index, IndyOp(p.op, "retry"), p.attempt + 1)
+
+    def _is_stale(self, op: dict) -> bool:
+        """For role changes, compare the request with the role the registries prescribe now."""
+        if op.get("type") != "1" or "role" not in op:
+            return False
+        desired = self.desired_roles()
+        return op["dest"] in desired and desired[op["dest"]] != op["role"]
 
     # ================================================================== 6. reconciliation
 
@@ -240,7 +267,8 @@ class GovernanceAgent:
             # do not race ordinary processing; sync only when the agent is caught up
             self._ingest()
             self._process()
-        epoch = int(self.chain["GovernanceLog"].functions.seq().call())
+        head = self.chain.head()
+        epoch = int(self.chain["GovernanceLog"].functions.seq().call(block_identifier=head))
         desired = self.desired_roles()
         current: dict[str, str | None] = {}
         mismatched = []
@@ -253,7 +281,7 @@ class GovernanceAgent:
             if cur_role != role:
                 mismatched.append(did)
                 origin = f"sync:{did}:{role}:{epoch}"
-                self._sign_op(origin, None, 0, nym(did, role, None, f"sync {did} -> {role}"), 0)
+                self._sign_op(origin, None, 0, nym(did, role, None, f"sync {did} -> {role}"), 0, at_block=head)
         if mismatched:
             log.info("%s: reconcile found %d mismatch(es)", self.name, len(mismatched))
         self._close_obsolete_syncs(desired, current)
