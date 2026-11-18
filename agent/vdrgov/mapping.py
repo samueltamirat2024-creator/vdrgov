@@ -45,7 +45,9 @@ GOVERNANCE_RULES: list[tuple[str, str, str, str | None, str]] = (
         (POOL_UPGRADE, "EDIT", "action", "start", "cancel"),
         (POOL_CONFIG, "EDIT", "action", "*", "*"),
         (POOL_RESTART, "ADD", "action", None, "*"),
-        (LEDGERS_FREEZE, "ADD", "*", None, "*"),
+        # indy-node authorizes LEDGERS_FREEZE as an EDIT (9--EDIT--*--*--*, default 3 Trustees); an ADD
+        # key does not exist and is rejected by AUTH_RULE (validated on indy-node 1.13.2).
+        (LEDGERS_FREEZE, "EDIT", "*", "*", "*"),
         (AUTH_RULE, "EDIT", "*", "*", "*"),
         (AUTH_RULES, "EDIT", "*", "*", "*"),
         (TAA, "ADD", "*", None, "*"),
