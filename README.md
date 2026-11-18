@@ -72,6 +72,7 @@ The script generates keys and configuration, starts a 4-validator QBFT network, 
 contracts, starts a 4-node Indy pool whose domain genesis makes each member agent a TRUSTEE,
 sets the governance AUTH_RULEs to M agent signatures, removes the default test trustee and
 starts the relay and five agents. Keys in `testbed/local` are development keys in plain text.
+To start again from scratch: `./testbed/down.sh && rm -rf testbed/local && ./testbed/up.sh 5`.
 
 ## Results so far
 
@@ -99,8 +100,9 @@ starts the relay and five agents. Keys in `testbed/local` are development keys i
   only). Fixes found on the first run: Indy nodes must listen on the ports the pool genesis
   assigns (9699+2N, 9700+2N); indy-node has no wildcard AUTH_RULE for NYM role edits, so each
   transition is set explicitly; web3 needs the POA extraData middleware for QBFT blocks.
-  `up.sh` waits a fixed 20 s for the Indy pool; rerun step 5 by hand if the bootstrap reports
-  "No consensus from verifiers".
+  `up.sh` waits for the Indy pool (`vdrgov wait-pool`), stops on any rejected bootstrap
+  operation, and refuses to run over an existing testbed. Besu is pinned to 26.11.0
+  (`BESU_IMAGE` overrides).
 - While fewer than M agents run, reconciliation signs a sync request for the stalled role. Once the
   regular change lands, reconciliation closes that request as superseded
   (`test_sync_signed_during_outage_is_closed_after_change_lands`).

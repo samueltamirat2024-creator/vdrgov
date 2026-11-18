@@ -6,7 +6,7 @@
 # Scale experiments (E6) change NODE_COUNT / the number of agent services; see testbed/README.md.
 
 x-besu: &besu
-  image: ${BESU_IMAGE:-hyperledger/besu:latest}
+  image: ${BESU_IMAGE:-hyperledger/besu:26.11.0}
   command: >
     --genesis-file=/config/genesis.json --data-path=/opt/besu/data --node-private-key-file=/node/key
     --rpc-http-enabled --rpc-http-api=ETH,NET,QBFT,WEB3,TXPOOL --rpc-http-host=0.0.0.0

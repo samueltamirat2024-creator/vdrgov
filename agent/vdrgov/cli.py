@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import sys
 import time
 from pathlib import Path
 
@@ -94,6 +95,29 @@ def cmd_bootstrap_indy(a) -> None:
         print(op.note, res.get("op"), res.get("reason", ""))
 
 
+def cmd_wait_pool(a) -> None:
+    """Block until the Indy pool answers reads and the genesis agent trustees are on the ledger."""
+    from .ledger import IndyVdrLedger
+
+    _cfg, agents, _ = _testbed(a.testbed)
+    did = agents[0]["indyDid"]
+    end = time.time() + a.timeout
+    while True:
+        try:
+            n = IndyVdrLedger(str(a.genesis)).get_nym(did)
+            if n and n.get("role") == "0":
+                print(f"Indy pool ready: {did} is a TRUSTEE")
+                return
+            err = f"{did} not on the ledger as TRUSTEE yet ({n})"
+        except Exception as e:  # pool still starting: no consensus, timeouts
+            err = str(e)
+        if time.time() >= end:
+            print(f"Indy pool not ready after {a.timeout:.0f}s: {err}")
+            sys.exit(1)
+        print(f"Indy pool not ready ({err}); retrying in {a.interval:.0f}s")
+        time.sleep(a.interval)
+
+
 def cmd_verify(a) -> None:
     from .verifier import GovernanceVerifier
 
@@ -137,6 +161,13 @@ def main() -> None:
     b.add_argument("--default-trustee", default="V4SGRU86Z58d6TV7PBUe6f",
                    help="trustee created by generate_indy_pool_transactions; empty to keep")
     b.set_defaults(fn=cmd_bootstrap_indy)
+
+    w = sub.add_parser("wait-pool")
+    w.add_argument("--testbed", type=Path, required=True)
+    w.add_argument("--genesis", type=Path, required=True)
+    w.add_argument("--timeout", type=float, default=300.0)
+    w.add_argument("--interval", type=float, default=5.0)
+    w.set_defaults(fn=cmd_wait_pool)
 
     v = sub.add_parser("verify")
     v.add_argument("--testbed", type=Path, required=True)

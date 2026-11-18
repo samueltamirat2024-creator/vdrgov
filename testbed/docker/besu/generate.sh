@@ -4,7 +4,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TESTBED="${1:?usage: generate.sh <testbed dir>}"
-BESU_IMAGE="${BESU_IMAGE:-hyperledger/besu:latest}"
+BESU_IMAGE="${BESU_IMAGE:-hyperledger/besu:26.11.0}"
 rm -rf "$HERE/networkFiles" "$HERE/config.json"
 python3 - "$TESTBED" "$HERE/qbftConfigFile.json" "$HERE/config.json" <<'PY'
 import json, sys
