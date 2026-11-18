@@ -8,6 +8,10 @@ cd "$(dirname "$0")"
 N="${1:-5}"
 TB="$PWD/local"
 export PYTHONPATH="$PWD/../agent${PYTHONPATH:+:$PYTHONPATH}"
+# foundryup installs to ~/.foundry/bin and adds it to PATH only in ~/.bashrc, which non-interactive
+# shells (ssh host cmd, cron, bench/e6_scale.py) do not read.
+if ! command -v forge >/dev/null && [ -x "$HOME/.foundry/bin/forge" ]; then export PATH="$HOME/.foundry/bin:$PATH"; fi
+command -v forge >/dev/null || { echo "forge not found (install Foundry: foundryup)" >&2; exit 1; }
 compose() { (cd docker && docker compose "$@"); }
 AGENTS=$(for i in $(seq 1 "$N"); do printf 'agent-org%s ' "$i"; done)
 
