@@ -30,6 +30,9 @@ echo "== 3. deploy VDRGov contracts"
 python3 -m vdrgov.testbed deploy --config "$TB" --rpc http://127.0.0.1:8545
 
 echo "== 4. Indy pool"
+# Rebuild the agent image now: `compose run` below would otherwise reuse a stale image from an
+# earlier checkout (it does not build images that already exist).
+compose build -q relay agent-org1 agent-org2 agent-org3 agent-org4 agent-org5
 compose up -d --build indy1 indy2 indy3 indy4
 compose run --rm agent-org1 wait-pool --testbed /testbed --genesis /shared/pool_transactions_genesis --timeout 300
 compose cp indy1:/shared/pool_transactions_genesis "$TB/pool_transactions_genesis"   # for bench/ on the host
