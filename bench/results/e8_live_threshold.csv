@@ -1,0 +1,9 @@
+operation,signatures,m,expected,result,ok,reason
+NYM grant ENDORSER,3,4,REJECT,REJECT,True,Request failed: client request invalid: UnauthorizedClientRequest('HEaNpijsnSiJS
+NYM grant ENDORSER,4,4,REPLY,REPLY,True,
+AUTH_RULE (re-set),3,4,REJECT,REJECT,True,Request failed: client request invalid: UnauthorizedClientRequest('HEaNpijsnSiJS
+AUTH_RULE (re-set),4,4,REPLY,REPLY,True,
+POOL_CONFIG,3,4,REJECT,REJECT,True,Request failed: client request invalid: UnauthorizedClientRequest('HEaNpijsnSiJS
+POOL_CONFIG,4,4,REPLY,REPLY,True,
+LEDGERS_FREEZE,3,4,REJECT,REJECT,True,Request failed: client request invalid: UnauthorizedClientRequest('HEaNpijsnSiJS
+LEDGERS_FREEZE,4,4,REPLY,REPLY,True,

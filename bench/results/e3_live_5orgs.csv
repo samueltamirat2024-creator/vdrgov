@@ -1,6 +1,6 @@
-rep,did,exec_block,t_propose,t_vote,t_voting_period,t_queue_execute,t_governance,t_enforce,t_total,applied,indy_seqno,n_signatures,signers,m
-0,TBZeJ3eszAJsQewPyqM2jp,2621,2.258,11.847,12.143,3.904,30.153,1.097,31.25,True,12,4,org1 org2 org3 org5,4
-1,6wnidD8sWGjBoYoo9RSDhL,2636,0.923,11.94,12.146,3.878,28.885,1.608,30.494,True,18,5,org1 org2 org3 org4 org5,4
-2,7wHBhgmGrZP4evdPmGeLU8,2651,0.385,11.981,12.136,3.901,28.404,2.634,31.038,True,22,5,org1 org2 org3 org4 org5,4
-3,Ncs9RzZ4VvUgY4BZoi34g,2667,1.322,11.998,12.144,3.883,29.347,1.09,30.436,True,28,5,org1 org2 org3 org4 org5,4
-4,5YRT8qudry1VpficgJCvfy,2682,0.934,11.943,12.134,3.963,28.974,1.598,30.572,True,33,5,org1 org2 org3 org4 org5,4
+rep,did,exec_block,t_propose,t_vote,t_voting_period,t_queue_execute,t_governance,t_enforce,t_total,applied,indy_seqno,n_signatures,signers,m,orgs,voters,gas_propose,gas_vote,gas_queue,gas_execute
+0,4wAcDH912PLHYZjEGbq5FQ,153,0.655,11.804,12.184,3.924,28.567,2.166,30.733,True,13,5,org1 org2 org3 org4 org5,4,5,4,505073,278692,78899,395579
+1,JWVVGmNe8rShdevcA1nP47,169,1.769,11.971,12.171,3.827,29.739,2.113,31.852,True,19,5,org1 org2 org3 org4 org5,4,5,4,487973,278692,78911,378491
+2,6TBGHHD1ZvwqiFZsWsNsje,185,1.903,11.977,12.156,3.884,29.92,2.104,32.023,True,25,5,org1 org2 org3 org4 org5,4,5,4,487973,278692,78911,378491
+3,2a9Wy6b8ruYEfR4T8ZJY98,201,1.873,12.071,12.178,3.736,29.858,1.608,31.466,True,28,5,org1 org2 org3 org4 org5,4,5,4,487961,278644,78887,378467
+4,BdtaiETAfaWpAjQ5YNpPPw,216,0.387,12.073,12.153,3.87,28.483,1.616,30.099,True,34,4,org1 org2 org3 org4,4,5,4,487973,278692,78911,378491

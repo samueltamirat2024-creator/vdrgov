@@ -90,46 +90,42 @@ Run `python bench/run_all.py --out bench/results` (anvil and the Indy simulator;
   submitter, partitions, freeze expiry) behave as the correctness theorems predict.
 - Slither: no high-severity findings; remaining medium and low findings are documented in the paper.
 
-Testbed results (Docker, Besu QBFT and indy-node; measured on the code before commit
-e246bba was merged, rerun pending):
+Testbed results (Docker on one 5-vCPU Xeon host: 4 Besu 26.11.0 QBFT validators with 2 s blocks,
+4-node indy-node 1.13.2 pool, voting period 10 blocks, no timelock; commit 55cf765):
 
-- Deployment with 5 genesis members, policy and guardian configuration: 39 transactions,
-  about 17.4M gas (IChainGov baseline 10.3M to 12.5M; VDRGov deploys six registries and
-  configures seven operation classes).
-- E2 gas per stage with 5 members (`bench/results/e2_anvil_5orgs.csv`): propose 0.32M to 0.70M,
-  four votes about 0.28M in total, queue about 0.08M, execute 0.08M to 0.40M depending on class.
-  Reproduced on the testbed host (`e2_server_5orgs.csv`): identical except calldata-dependent
-  MEMBERSHIP figures (random admitted address).
-- E3 on the Docker testbed (4 Besu QBFT validators with 2 s blocks, 4-node indy-node 1.13.2 pool,
-  5 agents, M = 4), `bench/e3_live.py`, ROLES proposals granting ENDORSER
-  (`bench/results/e3_live_5orgs.csv`, 5 runs): governance on Besu (propose to execute, voting
-  period 10 blocks, no timelock) 28.4 s to 30.2 s; enforcement on Indy after execution median
-  1.6 s, max 2.6 s; end to end median 30.6 s. Every NYM carried 4 or 5 agent signatures.
-- Fewer than M agents (`bench/results/e3_minority.csv`): with org4 and org5 stopped the executed
-  proposal did not reach Indy within 120 s; 3.2 s after `docker compose start` of the two agents
-  (`e3_live.py --recover org4,org5`) it was applied once, with 5 signatures.
-- E6, scale in organizations (`bench/e6_scale.py`, `bench/results/e6_scale.csv`, per-run rows in
-  `bench/results/e6/`; Indy pool fixed at 4 nodes, 5 runs per N, all 20 applied with >= M
-  signatures):
+- Bootstrap: all 38 governance AUTH_RULE keys accepted by indy-node 1.13.2. Validation found that
+  LEDGERS_FREEZE is authorized as `9--EDIT--*--*--*` (default 3 Trustees), not `9--ADD`.
+- M-1/M probe (`bench/e8_live_threshold.py`, `e8_live_threshold.csv`, M = 4): NYM role grant,
+  AUTH_RULE, POOL_CONFIG and LEDGERS_FREEZE signed by 3 agents are rejected by the pool, by 4
+  accepted.
+- E3 (`bench/e3_live.py`, `e3_live_5orgs.csv`, 5 runs, ROLES grant of ENDORSER, N = 5, M = 4):
+  governance on Besu median 29.7 s (propose 1.8 s, four votes 12.0 s, rest of voting period 12.2 s,
+  queue and execute 3.9 s); enforcement on Indy after execution median 2.1 s (1.6 to 2.2 s); end
+  to end median 31.5 s; 4 or 5 agent signatures per write.
+- Fewer than M agents (`e3_minority.csv`): with org4 and org5 stopped the executed proposal did not
+  reach Indy within 120 s; 3.2 s after they were restarted it was applied once, with 4 signatures.
+- E6 (`bench/e6_scale.py`, `e6_scale.csv`, runs in `e6/`; fresh testbed per N, 5 runs each, all 20
+  applied with >= M signatures):
 
-  | N | M | enforcement median (max) | governance median | gas, all votes | testbed up |
+  | N | M | enforcement median (range) | governance median | gas, all votes | testbed up |
   | --- | --- | --- | --- | --- | --- |
-  | 4 | 3 | 1.60 s (1.61) | 28.4 s | 0.21M | 248 s |
-  | 7 | 5 | 1.63 s (2.15) | 28.3 s | 0.34M | 257 s |
-  | 10 | 7 | 2.15 s (3.19) | 29.3 s | 0.47M | 269 s |
-  | 13 | 9 | 2.21 s (3.19) | 29.1 s | 0.61M | 276 s |
+  | 4 | 3 | 2.12 s (1.11 to 3.14) | 28.8 s | 0.21M | 264 s |
+  | 7 | 5 | 1.64 s (1.61 to 2.14) | 28.4 s | 0.34M | 277 s |
+  | 10 | 7 | 3.18 s (2.68 to 3.68) | 29.3 s | 0.47M | 283 s |
+  | 13 | 9 | 3.71 s (2.67 to 3.72) | 30.2 s | 0.61M | 294 s |
 
-  Vote gas grows linearly (about 68k to 71k per voter); propose, queue and execute gas do not
-  depend on N. Enforcement grows by about 0.6 s from N = 4 to 13, which is one to two polling
-  steps: agents poll every 1 s and `e3_live.py` every 0.5 s, so latencies cluster near 1.1, 1.6,
-  2.1, 2.7 and 3.2 s and differences below 0.5 s are not resolved.
+  Vote gas grows linearly (about 67k to 71k per voter); propose, queue and execute gas do not
+  depend on N. Enforcement is about 1.6 to 2.1 s up to N = 7 and 3.2 to 3.7 s at N = 10 to 13,
+  consistent with the agent step cost growing with N (AG). Agents poll every 1 s and the harness
+  every 0.5 s, so differences below 0.5 s are not resolved.
 
 ## Status and known limitations
 
 - The Docker testbed runs (`testbed/up.sh 5` on an Ubuntu x86_64 host; the Indy image is amd64
-  only). Fixes found on the first run: Indy nodes must listen on the ports the pool genesis
+  only). Fixes found on the first runs: Indy nodes must listen on the ports the pool genesis
   assigns (9699+2N, 9700+2N); indy-node has no wildcard AUTH_RULE for NYM role edits, so each
-  transition is set explicitly; web3 needs the POA extraData middleware for QBFT blocks.
+  transition is set explicitly; LEDGERS_FREEZE is an EDIT key; web3 needs the POA extraData
+  middleware for QBFT blocks.
   `up.sh` waits for the Indy pool (`vdrgov wait-pool`), stops on any rejected bootstrap
   operation, and refuses to run over an existing testbed. Besu is pinned to 26.11.0
   (`BESU_IMAGE` overrides).
