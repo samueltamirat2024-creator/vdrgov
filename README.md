@@ -29,8 +29,8 @@ work and are not included yet.
 | `agent/vdrgov/verifier.py` | Issuance-time and current-time trust checks for credentials | WP4 |
 | `agent/vdrgov/store.py` | Persistent agent state for exactly-once application | WP5 |
 | `agent/vdrgov/dao.py`, `testbed.py`, `cli.py` | Member client, testbed generation and deployment, command line | tooling |
-| `testbed/` | Docker testbed: 4 Besu QBFT validators, 4 Indy nodes, relay, 5 agents | test environment |
-| `bench/` | Evaluation harness (E2 gas, E3 live latency so far) and results | E1 to E8 |
+| `testbed/` | Docker testbed: 4 Besu QBFT validators, 4 Indy nodes, relay, N agents (`up.sh N`) | test environment |
+| `bench/` | Evaluation harness (E2 gas, E3 live latency, E6 scale sweep) and results | E1 to E8 |
 
 ## Design properties and where they are enforced
 
@@ -73,6 +73,9 @@ contracts, starts a 4-node Indy pool whose domain genesis makes each member agen
 sets the governance AUTH_RULEs to M agent signatures, removes the default test trustee and
 starts the relay and five agents. Keys in `testbed/local` are development keys in plain text.
 To start again from scratch: `./testbed/down.sh && rm -rf testbed/local && ./testbed/up.sh 5`.
+`up.sh N` generates one agent service per organization into `testbed/docker/agents.yml`, and
+`testbed/docker/.env` lists both compose files, so plain `docker compose` commands see all agents.
+`python bench/e6_scale.py --orgs 4 7 10 13` rebuilds the testbed for each N and runs E3 on it.
 
 ## Results so far
 

@@ -88,6 +88,28 @@ def deploy(config_dir: Path, rpc: str) -> dict:
     return dep
 
 
+BESU_IPS = ["172.16.239.11", "172.16.239.12", "172.16.239.13", "172.16.239.14"]
+
+
+def compose_agents(n_orgs: int) -> dict:
+    """Compose services for one Governance Agent per organization (JSON is valid compose YAML).
+    Agents spread their chain reads over the four Besu validators."""
+    services = {}
+    for i in range(1, n_orgs + 1):
+        services[f"agent-org{i}"] = {
+            "build": {"context": "../..", "dockerfile": "testbed/docker/agent.Dockerfile"},
+            "depends_on": ["relay"],
+            "volumes": ["../local:/testbed", "indy-shared:/shared:ro"],
+            "restart": "unless-stopped",
+            "networks": ["vdr"],
+            "command": ["agent", "--testbed", "/testbed", "--org", f"org{i}",
+                        "--rpc", f"http://{BESU_IPS[(i - 1) % len(BESU_IPS)]}:8545",
+                        "--genesis", "/shared/pool_transactions_genesis",
+                        "--relay", "http://172.16.239.30:8710", "--state", f"/testbed/org{i}.sqlite"],
+        }
+    return {"services": services}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="vdrgov.testbed")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -95,11 +117,17 @@ def main() -> None:
     g.add_argument("--orgs", type=int, default=5)
     g.add_argument("--out", type=Path, required=True)
     g.add_argument("--production-delays", action="store_true")
+    c = sub.add_parser("compose-agents")
+    c.add_argument("--orgs", type=int, default=5)
+    c.add_argument("--out", type=Path, required=True)
     d = sub.add_parser("deploy")
     d.add_argument("--config", type=Path, required=True)
     d.add_argument("--rpc", default="http://127.0.0.1:8545")
     a = ap.parse_args()
-    if a.cmd == "generate":
+    if a.cmd == "compose-agents":
+        a.out.write_text(json.dumps(compose_agents(a.orgs), indent=2) + "\n")
+        print(f"wrote {a.out} ({a.orgs} agents)")
+    elif a.cmd == "generate":
         generate(a.orgs, a.out, delays=PRODUCTION_DELAYS if a.production_delays else None)
         print(f"wrote {a.out}")
     else:

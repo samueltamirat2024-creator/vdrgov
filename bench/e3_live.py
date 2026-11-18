@@ -44,16 +44,19 @@ from vdrgov.ledger import IndyVdrLedger  # noqa: E402
 ENDORSER = 3  # MemberRegistry role code -> Indy "101"
 
 
-COMPOSE = ROOT / "testbed" / "docker" / "docker-compose.yml"
+COMPOSE_DIR = ROOT / "testbed" / "docker"  # its .env lists the compose files (base + generated agents)
+
+
+def compose(*args: str) -> None:
+    subprocess.run(["docker", "compose", *args], cwd=COMPOSE_DIR, check=True)
 
 
 def fetch_genesis(path: Path) -> None:
-    subprocess.run(["docker", "compose", "-f", str(COMPOSE), "cp",
-                    "indy1:/shared/pool_transactions_genesis", str(path)], check=True)
+    compose("cp", "indy1:/shared/pool_transactions_genesis", str(path))
 
 
 def start_agents(orgs: list[str]) -> None:
-    subprocess.run(["docker", "compose", "-f", str(COMPOSE), "start", *[f"agent-{o}" for o in orgs]], check=True)
+    compose("start", *[f"agent-{o}" for o in orgs])
 
 
 def wait_for_role(led: IndyVdrLedger, did: str, role: str, timeout: float, poll: float) -> dict | None:
@@ -115,13 +118,13 @@ def main() -> None:
         actions = [("MemberRegistry", "grantRole", [did, key.verkey, ENDORSER, 1])]
 
         t0 = time.time()
-        pid, targets, datas, _ = dao.propose(admins[0], actions, desc)
+        pid, targets, datas, rprop = dao.propose(admins[0], actions, desc)
         t1 = time.time()
-        dao.vote(pid, voters)
+        rvotes = dao.vote(pid, voters)
         t2 = time.time()
         dao.finish_voting(pid)
         t3 = time.time()
-        _, rexec = dao.queue_and_execute(admins[0], targets, datas, desc)
+        rqueue, rexec = dao.queue_and_execute(admins[0], targets, datas, desc)
         t4 = time.time()
         print(f"  executed in block {rexec['blockNumber']} after {t4 - t0:.1f}s; waiting for Indy")
 
@@ -135,7 +138,9 @@ def main() -> None:
             "t_queue_execute": round(t4 - t3, 3), "t_governance": round(t4 - t0, 3),
             "t_enforce": round(t5 - t4, 3) if applied else "", "t_total": round(t5 - t0, 3) if applied else "",
             "applied": applied, "indy_seqno": (n or {}).get("seqNo", ""), "n_signatures": len(signers),
-            "signers": " ".join(signers), "m": m,
+            "signers": " ".join(signers), "m": m, "orgs": n_orgs, "voters": len(voters),
+            "gas_propose": rprop["gasUsed"], "gas_vote": sum(r["gasUsed"] for r in rvotes),
+            "gas_queue": rqueue["gasUsed"], "gas_execute": rexec["gasUsed"],
         }
         if a.expect_unapplied:
             row.update({"recovered": "", "t_recover": "", "recover_seqno": "", "recover_signers": ""})
