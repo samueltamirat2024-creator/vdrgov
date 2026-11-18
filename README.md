@@ -54,7 +54,7 @@ Requirements: Foundry (forge, anvil), solc 0.8.24, Python 3.10 or later.
 ```bash
 git clone --recursive <repo>     # or, from the zip: git submodule update --init --recursive
 cd contracts && forge build && forge test          # 27 contract tests
-cd ../agent && pip install -e ".[test]" && pytest   # 22 agent tests (anvil + Indy simulator)
+cd ../agent && pip install -e ".[test]" && pytest   # 23 agent tests (anvil + Indy simulator)
 python ../bench/e2_lifecycle.py --orgs 5            # E2 gas per operation class
 ```
 
@@ -75,7 +75,7 @@ starts the relay and five agents. Keys in `testbed/local` are development keys i
 
 ## Results so far
 
-- Contract tests: 27 passed. Agent tests: 22 passed (14 end-to-end on anvil with the Indy
+- Contract tests: 27 passed. Agent tests: 23 passed (15 end-to-end on anvil with the Indy
   simulator, 8 unit).
 - Deployment with 5 genesis members, policy and guardian configuration: 39 transactions,
   about 17.4M gas (IChainGov baseline 10.3M to 12.5M; VDRGov deploys six registries and
@@ -91,7 +91,7 @@ starts the relay and five agents. Keys in `testbed/local` are development keys i
   1.6 s, max 2.6 s; end to end median 30.6 s. Every NYM carried 4 or 5 agent signatures.
 - Fewer than M agents (`bench/results/e3_minority.csv`): with org4 and org5 stopped the executed
   proposal did not reach Indy within 120 s; after restarting them it was applied once, with
-  4 signatures, about 2.5 minutes later.
+  4 signatures (restart time not recorded in that run; `--recover` now measures it).
 
 ## Status and known limitations
 
@@ -101,10 +101,9 @@ starts the relay and five agents. Keys in `testbed/local` are development keys i
   transition is set explicitly; web3 needs the POA extraData middleware for QBFT blocks.
   `up.sh` waits a fixed 20 s for the Indy pool; rerun step 5 by hand if the bootstrap reports
   "No consensus from verifiers".
-- Recovery after losing quorum is slow (minutes): while fewer than M agents run, the others retry
-  with the next submitter every `retry_after` seconds, spreading signatures over attempts that
-  restarted agents must converge on. A sync request signed during the outage stays pending after
-  the change lands (harmless; not yet closed by reconciliation).
+- While fewer than M agents run, reconciliation signs a sync request for the stalled role. Once the
+  regular change lands, reconciliation closes that request as superseded
+  (`test_sync_signed_during_outage_is_closed_after_change_lands`).
 - End-to-end tests use `SimulatedIndyLedger`, which applies indy-node's request serialization,
   ed25519 multi-signature checks, AUTH_RULE role and sig_count constraints and reqId replay
   protection. It does not reproduce consensus, catch-up or every default AUTH_RULE of indy-node.

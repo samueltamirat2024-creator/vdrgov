@@ -241,10 +241,13 @@ class GovernanceAgent:
             self._ingest()
             self._process()
         epoch = int(self.chain["GovernanceLog"].functions.seq().call())
+        desired = self.desired_roles()
+        current: dict[str, str | None] = {}
         mismatched = []
-        for did, role in self.desired_roles().items():
+        for did, role in desired.items():
             cur = self.ledger.get_nym(did)
             cur_role = cur.get("role") if cur else None
+            current[did] = cur_role
             if cur is None and role is None:
                 continue
             if cur_role != role:
@@ -253,7 +256,25 @@ class GovernanceAgent:
                 self._sign_op(origin, None, 0, nym(did, role, None, f"sync {did} -> {role}"), 0)
         if mismatched:
             log.info("%s: reconcile found %d mismatch(es)", self.name, len(mismatched))
+        self._close_obsolete_syncs(desired, current)
         return mismatched
+
+    def _close_obsolete_syncs(self, desired: dict[str, str | None], current: dict[str, str | None]) -> None:
+        """A sync request signed while the ledger lagged (e.g. fewer than M agents running) stops
+        collecting signatures once the regular change lands, because the other agents no longer see
+        a mismatch. Close it when the ledger already holds its target role, or when the registries
+        no longer want that role, so it neither stays open forever nor lingers as a stale request."""
+        for p in self.store.open_pending():
+            if not p.origin.startswith("sync:"):
+                continue
+            _, did, role_s, _epoch = p.origin.split(":", 3)
+            target = None if role_s == "None" else role_s
+            if did not in current:
+                cur = self.ledger.get_nym(did)
+                current[did] = cur.get("role") if cur else None
+            if current[did] == target or desired.get(did) != target:
+                self.store.close(p.digest, "superseded")
+                log.info("%s: closed obsolete %s", self.name, p.origin)
 
     # ================================================================== 7. anchor
 

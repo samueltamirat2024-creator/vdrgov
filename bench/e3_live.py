@@ -10,8 +10,11 @@ reads the transaction back to record which agent DIDs signed it.
 Failure experiment (fewer than M agents must not change the ledger; M = 4 with 5 organizations):
 
     (cd testbed/docker && docker compose stop agent-org4 agent-org5)
-    python bench/e3_live.py --reps 1 --expect-unapplied --timeout 120 --out bench/results/e3_minority.csv
-    (cd testbed/docker && docker compose start agent-org4 agent-org5)   # the change then lands
+    python bench/e3_live.py --reps 1 --expect-unapplied --timeout 120 --recover org4,org5 \
+        --out bench/results/e3_minority.csv
+
+With --recover the script itself restarts the stopped agents after the timeout and records how long
+the stalled change takes to land once quorum is back (t_recover, from `docker compose start`).
 
 Run from the repository root on the Docker host (the pool genesis lists the nodes' bridge IPs).
 """
@@ -40,10 +43,16 @@ from vdrgov.ledger import IndyVdrLedger  # noqa: E402
 ENDORSER = 3  # MemberRegistry role code -> Indy "101"
 
 
+COMPOSE = ROOT / "testbed" / "docker" / "docker-compose.yml"
+
+
 def fetch_genesis(path: Path) -> None:
-    compose = ROOT / "testbed" / "docker" / "docker-compose.yml"
-    subprocess.run(["docker", "compose", "-f", str(compose), "cp",
+    subprocess.run(["docker", "compose", "-f", str(COMPOSE), "cp",
                     "indy1:/shared/pool_transactions_genesis", str(path)], check=True)
+
+
+def start_agents(orgs: list[str]) -> None:
+    subprocess.run(["docker", "compose", "-f", str(COMPOSE), "start", *[f"agent-{o}" for o in orgs]], check=True)
 
 
 def wait_for_role(led: IndyVdrLedger, did: str, role: str, timeout: float, poll: float) -> dict | None:
@@ -70,8 +79,14 @@ def main() -> None:
     ap.add_argument("--poll", type=float, default=0.5)
     ap.add_argument("--expect-unapplied", action="store_true",
                     help="failure run: succeed only if the change does NOT reach Indy within --timeout")
+    ap.add_argument("--recover", default="",
+                    help="with --expect-unapplied: comma-separated orgs (e.g. org4,org5) to restart after the "
+                         "timeout; the run then also requires the change to land within --timeout")
     ap.add_argument("--out", type=Path, default=ROOT / "bench" / "results" / "e3_live.csv")
     a = ap.parse_args()
+    recover = [o for o in a.recover.split(",") if o]
+    if recover and (not a.expect_unapplied or a.reps != 1):
+        ap.error("--recover needs --expect-unapplied and --reps 1")
 
     agents = json.loads((a.testbed / "agents.json").read_text())
     dep = json.loads((a.testbed / "deployment.json").read_text())
@@ -121,6 +136,8 @@ def main() -> None:
             "applied": applied, "indy_seqno": (n or {}).get("seqNo", ""), "n_signatures": len(signers),
             "signers": " ".join(signers), "m": m,
         }
+        if a.expect_unapplied:
+            row.update({"recovered": "", "t_recover": "", "recover_seqno": "", "recover_signers": ""})
         rows.append(row)
         if applied:
             ok = len(signers) >= m
@@ -130,6 +147,22 @@ def main() -> None:
         else:
             print(f"  not on Indy after {a.timeout:.0f}s")
             failures += not a.expect_unapplied
+            if recover:
+                print(f"  restarting {', '.join(recover)}")
+                start_agents(recover)
+                t6 = time.time()
+                n = wait_for_role(led, key.did, "101", a.timeout, a.poll)
+                t7 = time.time()
+                rs = sorted(agent_dids.get(s, s) for s in (n or {}).get("signers", []))
+                row.update({"recovered": n is not None, "t_recover": round(t7 - t6, 3) if n else "",
+                            "recover_seqno": (n or {}).get("seqNo", ""), "recover_signers": " ".join(rs)})
+                if n is None:
+                    print(f"  still not on Indy {a.timeout:.0f}s after the restart")
+                    failures += 1
+                else:
+                    print(f"  on Indy {t7 - t6:.1f}s after the restart (seqNo {row['recover_seqno']}, "
+                          f"{len(rs)} signatures: {row['recover_signers']})")
+                    failures += len(rs) < m
 
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with a.out.open("w", newline="") as f:

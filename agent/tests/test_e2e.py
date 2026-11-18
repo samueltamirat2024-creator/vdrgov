@@ -100,6 +100,34 @@ def test_missed_events_are_recovered(tb):
     assert tb.ledger.role_of(other.did) == "2"
 
 
+def test_sync_signed_during_outage_is_closed_after_change_lands(tb):
+    # Fewer than M agents (3 of 5, M = 4): the change stalls and reconciliation signs a sync request.
+    grant_endorser(tb)
+    tb.run(which=[0, 1, 2])
+    for i in (0, 1, 2):
+        tb.agents[i].reconcile()
+    assert tb.ledger.role_of(ENDORSER.did) is None
+
+    def open_syncs(i):
+        return [p for p in tb.agents[i].store.open_pending() if p.origin.startswith("sync:")]
+
+    assert len(open_syncs(0)) == 1
+    tb.agents[0].reconcile()  # still needed: kept open, not signed twice
+    assert len(open_syncs(0)) == 1
+
+    # Quorum returns: the regular change lands once; the sync request never reaches M signatures.
+    tb.run()
+    assert tb.ledger.role_of(ENDORSER.did) == "101"
+    writes = [t for t in tb.ledger.txns if t["operation"]["type"] == "1" and t["operation"]["dest"] == ENDORSER.did]
+    assert len(writes) == 1
+    assert len(open_syncs(0)) == 1
+
+    for i in (0, 1, 2):
+        tb.agents[i].reconcile()
+        assert open_syncs(i) == [], f"agent {i} kept an obsolete sync request open"
+    assert tb.agents[0].store.counts().get("superseded", 0) >= 1
+
+
 def test_silent_submitter_is_replaced(tb):
     for a in tb.agents:
         a.cfg.retry_after = 0
