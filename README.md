@@ -90,8 +90,8 @@ starts the relay and five agents. Keys in `testbed/local` are development keys i
   period 10 blocks, no timelock) 28.4 s to 30.2 s; enforcement on Indy after execution median
   1.6 s, max 2.6 s; end to end median 30.6 s. Every NYM carried 4 or 5 agent signatures.
 - Fewer than M agents (`bench/results/e3_minority.csv`): with org4 and org5 stopped the executed
-  proposal did not reach Indy within 120 s; after restarting them it was applied once, with
-  4 signatures (restart time not recorded in that run; `--recover` now measures it).
+  proposal did not reach Indy within 120 s; 3.2 s after `docker compose start` of the two agents
+  (`e3_live.py --recover org4,org5`) it was applied once, with 5 signatures.
 
 ## Status and known limitations
 
