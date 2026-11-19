@@ -106,6 +106,7 @@ def main() -> None:
     ap.add_argument("--latency-n", type=int, default=100)
     ap.add_argument("--throughput-n", type=int, default=300)
     ap.add_argument("--concurrency", type=int, default=20)
+    ap.add_argument("--phases", nargs="+", default=["latency", "throughput"], choices=["latency", "throughput"])
     ap.add_argument("--out", type=Path, default=ROOT / "bench" / "results" / "e4_overhead.csv")
     a = ap.parse_args()
 
@@ -119,6 +120,8 @@ def main() -> None:
     i = 0
     for op in ("nym", "schema"):
         for phase, n, c in (("latency", a.latency_n, 1), ("throughput", a.throughput_n, a.concurrency)):
+            if phase not in a.phases:
+                continue
             reqs = [make(op, w, tag, i + j) for j in range(n)]
             i += n
             res, wall = asyncio.run_coroutine_threadsafe(burst(led._pool, reqs, c), led._loop).result(timeout=1800)
@@ -145,7 +148,7 @@ def main() -> None:
         if new:
             cw.writeheader()
         cw.writerows(summary)
-    rawp = a.out.parent / f"e4_{a.mode}_raw.csv"
+    rawp = a.out.parent / f"e4_{a.mode}_c{a.concurrency}_raw.csv"
     with rawp.open("w", newline="") as f:
         cw = csv.DictWriter(f, fieldnames=list(raw[0]))
         cw.writeheader()
