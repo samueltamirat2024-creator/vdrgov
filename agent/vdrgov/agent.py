@@ -46,6 +46,11 @@ class AgentConfig:
     anchor: bool = True
     confirmations: int = 0  # blocks to wait before acting on an event
     heartbeat_every: float = 60.0  # seconds between status log lines (0 disables)
+    # Every signer can submit a request once it has M signatures, but indy-node does not answer a
+    # second copy of a request that is still being ordered, and indy-vdr then blocks the agent for
+    # its ~30 s pool timeout. Signers therefore submit in a per-request order, one every
+    # submit_stagger seconds (more than one 3 s ordering batch), each first checking the ledger.
+    submit_stagger: float = 0.0
 
 
 class GovernanceAgent:
@@ -73,6 +78,7 @@ class GovernanceAgent:
         self._last_reconcile = 0.0
         self._last_heartbeat = 0.0
         self._tried: dict[str, int] = {}
+        self._quorum_at: dict[str, float] = {}
         self.refusals: list[str] = []
 
     # ================================================================== lifecycle
@@ -206,6 +212,14 @@ class GovernanceAgent:
                 if did in trustees and keys.verify(did, trustees[did], msg, base58.b58decode(s))
             }
             if p.submitter in valid and len(valid) >= m and len(valid) > self._tried.get(p.digest, 0):
+                rank = self._submit_rank(p.digest, valid)
+                if time.time() - self._quorum_at.setdefault(p.digest, time.time()) < rank * self.cfg.submit_stagger:
+                    continue  # an earlier signer in this request's order submits first
+                if rank and self._applied_on_ledger(p.op):
+                    self.store.close(p.digest, "done", {"observed": True})
+                    self.store.close_origin(p.origin, p.op_index, "superseded")
+                    log.info("%s: %s #%d already on the ledger, not resubmitted", self.name, p.origin, p.op_index)
+                    continue
                 if self._is_stale(p.op):
                     # a newer decision changed the same entry: never submit an outdated request
                     self.store.close(p.digest, "stale")
@@ -233,6 +247,22 @@ class GovernanceAgent:
                 if not self.store.has_origin(p.origin, p.op_index, p.attempt + 1):
                     log.warning("%s: submitter %s silent for %s, retrying with next", self.name, p.submitter, p.origin)
                     self._sign_op(p.origin, p.seq, p.op_index, IndyOp(p.op, "retry"), p.attempt + 1)
+
+    def _submit_rank(self, digest: str, signers: dict[str, str]) -> int:
+        """Position of this agent in the request's submission order (rotated by the digest so the
+        first submitter differs between requests); agents that did not sign go last."""
+        order = sorted(signers, key=lambda d: hashlib.sha256(f"{digest}:{d}".encode()).digest())
+        return order.index(self.key.did) if self.key.did in order else len(order)
+
+    def _applied_on_ledger(self, op: dict) -> bool:
+        """For role changes, whether the ledger already shows the requested role."""
+        if op.get("type") != "1" or "role" not in op:
+            return False
+        try:
+            cur = self.ledger.get_nym(op["dest"])
+        except Exception:  # noqa: BLE001 - unknown: submit, the ledger deduplicates
+            return False
+        return cur is not None and (cur.get("role") or None) == (op["role"] or None)
 
     def _is_stale(self, op: dict) -> bool:
         """For role changes, compare the request with the role the registries prescribe now."""

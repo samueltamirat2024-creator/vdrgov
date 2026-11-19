@@ -4,6 +4,8 @@ Each test deploys a fresh VDRGov instance with 5 member organizations (M = 4) on
 
 from __future__ import annotations
 
+import time
+
 import json
 
 import base58
@@ -260,3 +262,21 @@ def test_single_trustee_cannot_change_any_role(tb):
         body["signatures"] = {k.did: base58.b58encode(k.sign(req.signature_input)).decode()}
         assert tb.ledger.submit(body)["op"] == "REJECT"
     assert tb.ledger.role_of(victim) == "0"
+
+
+def test_staggered_submission_one_copy_per_change(tb):
+    """With a submission stagger only the first signer in the request's order submits; the others
+    find the change on the ledger and close their copy instead of resubmitting it."""
+    tb.agents = [tb.make_agent(i, submit_stagger=1.0) for i in range(len(tb.agents))]
+    def nyms():
+        return sum(t["operation"]["type"] == "1" for t in tb.ledger.txns)
+
+    n0 = nyms()
+    grant_endorser(tb, "staggered grant")
+    tb.run()
+    assert tb.ledger.role_of(ENDORSER.did) == "101"
+    assert nyms() == n0 + 1, "exactly one NYM write for the decision"
+    time.sleep(len(tb.agents) * 1.0)
+    tb.run()
+    assert nyms() == n0 + 1, "later signers must not write again"
+    assert all(not a.store.open_pending() for a in tb.agents)
