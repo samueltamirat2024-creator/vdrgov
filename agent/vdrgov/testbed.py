@@ -17,6 +17,7 @@ import json
 import math
 import os
 import subprocess
+import time
 from pathlib import Path
 
 from .dao import anvil_accounts
@@ -75,11 +76,19 @@ def deploy(config_dir: Path, rpc: str) -> dict:
     target = CONTRACTS_DIR / "config" / f"{config_dir.name}.json"
     target.write_text(json.dumps(cfg))
     env = dict(os.environ, CONFIG=f"config/{config_dir.name}.json")
-    subprocess.run(
-        ["forge", "script", "script/Deploy.s.sol", "--rpc-url", rpc, "--broadcast", "--private-key",
-         cfg["deployerKey"], "--slow", "-q"],
-        cwd=CONTRACTS_DIR, env=env, check=True, capture_output=True, text=True,
-    )
+    # a freshly started Besu network can answer RPC before it produces blocks steadily; retry
+    for attempt in range(1, 4):
+        r = subprocess.run(
+            ["forge", "script", "script/Deploy.s.sol", "--rpc-url", rpc, "--broadcast", "--private-key",
+             cfg["deployerKey"], "--slow", "-q"],
+            cwd=CONTRACTS_DIR, env=env, capture_output=True, text=True,
+        )
+        if r.returncode == 0:
+            break
+        print(f"forge deploy failed (attempt {attempt}):\n{(r.stderr or r.stdout)[-2000:]}", flush=True)
+        if attempt == 3:
+            raise SystemExit("contract deployment failed")
+        time.sleep(15)
     from web3 import Web3
 
     chain_id = Web3(Web3.HTTPProvider(rpc)).eth.chain_id
