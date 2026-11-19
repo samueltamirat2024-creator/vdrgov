@@ -80,7 +80,7 @@ def deploy(config_dir: Path, rpc: str) -> dict:
     for attempt in range(1, 4):
         r = subprocess.run(
             ["forge", "script", "script/Deploy.s.sol", "--rpc-url", rpc, "--broadcast", "--private-key",
-             cfg["deployerKey"], "--slow", "-q"],
+             cfg["deployerKey"], "--slow", "-q", "--start-fresh"],  # each testbed is a new chain
             cwd=CONTRACTS_DIR, env=env, capture_output=True, text=True,
         )
         if r.returncode == 0:
