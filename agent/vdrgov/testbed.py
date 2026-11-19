@@ -91,10 +91,28 @@ def deploy(config_dir: Path, rpc: str) -> dict:
 BESU_IPS = ["172.16.239.11", "172.16.239.12", "172.16.239.13", "172.16.239.14"]
 
 
-def compose_agents(n_orgs: int) -> dict:
-    """Compose services for one Governance Agent per organization (JSON is valid compose YAML).
-    Agents spread their chain reads over the four Besu validators."""
-    services = {}
+def indy_ip(i: int) -> str:
+    """Nodes 1-4 keep the addresses of the base compose file; further nodes use .105 upwards
+    (.25-.30 would collide with the relay)."""
+    return f"172.16.239.{20 + i if i <= 4 else 100 + i}"
+
+
+def compose_agents(n_orgs: int, indy_nodes: int = 4, poll: float = 1.0) -> dict:
+    """Generated compose services (JSON is valid compose YAML): the Indy pool size and one
+    Governance Agent per organization. Indy nodes 1-4 are defined in docker-compose.yml and only get
+    the pool size here; nodes 5+ are added. Agents spread their chain reads over the Besu validators."""
+    ips = ",".join(indy_ip(i) for i in range(1, indy_nodes + 1))
+    services: dict = {}
+    for i in range(1, indy_nodes + 1):
+        env = {"NODE_COUNT": str(indy_nodes), "NODE_IPS": ips, "NODE_NUM": str(i)}
+        if i <= 4:
+            services[f"indy{i}"] = {"environment": env}
+        else:
+            services[f"indy{i}"] = {
+                "build": "./indy", "platform": "linux/amd64", "environment": env,
+                "volumes": ["indy-shared:/shared", "../local:/testbed:ro"],
+                "networks": {"vdr": {"ipv4_address": indy_ip(i)}},
+            }
     for i in range(1, n_orgs + 1):
         services[f"agent-org{i}"] = {
             "build": {"context": "../..", "dockerfile": "testbed/docker/agent.Dockerfile"},
@@ -105,7 +123,8 @@ def compose_agents(n_orgs: int) -> dict:
             "command": ["agent", "--testbed", "/testbed", "--org", f"org{i}",
                         "--rpc", f"http://{BESU_IPS[(i - 1) % len(BESU_IPS)]}:8545",
                         "--genesis", "/shared/pool_transactions_genesis",
-                        "--relay", "http://172.16.239.30:8710", "--state", f"/testbed/org{i}.sqlite"],
+                        "--relay", "http://172.16.239.30:8710", "--state", f"/testbed/org{i}.sqlite",
+                        "--poll", str(poll)],
         }
     return {"services": services}
 
@@ -120,13 +139,15 @@ def main() -> None:
     c = sub.add_parser("compose-agents")
     c.add_argument("--orgs", type=int, default=5)
     c.add_argument("--out", type=Path, required=True)
+    c.add_argument("--indy-nodes", type=int, default=4)
+    c.add_argument("--poll", type=float, default=1.0)
     d = sub.add_parser("deploy")
     d.add_argument("--config", type=Path, required=True)
     d.add_argument("--rpc", default="http://127.0.0.1:8545")
     a = ap.parse_args()
     if a.cmd == "compose-agents":
-        a.out.write_text(json.dumps(compose_agents(a.orgs), indent=2) + "\n")
-        print(f"wrote {a.out} ({a.orgs} agents)")
+        a.out.write_text(json.dumps(compose_agents(a.orgs, a.indy_nodes, a.poll), indent=2) + "\n")
+        print(f"wrote {a.out} ({a.indy_nodes} Indy nodes, {a.orgs} agents, poll {a.poll}s)")
     elif a.cmd == "generate":
         generate(a.orgs, a.out, delays=PRODUCTION_DELAYS if a.production_delays else None)
         print(f"wrote {a.out}")

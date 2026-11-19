@@ -3,7 +3,8 @@
 #
 #   ./up.sh [N]           # generate config, start chain, deploy, start Indy, bootstrap, start N agents
 #
-# Scale experiments (E6) vary N; the Indy pool stays at NODE_COUNT = 4 nodes.
+# Scale experiments (E6) vary N and the pool size: up.sh generates agents.yml with the agents, the
+# pool size for indy1-4 and any further Indy nodes.
 
 x-besu: &besu
   image: ${BESU_IMAGE:-hyperledger/besu:26.11.0}

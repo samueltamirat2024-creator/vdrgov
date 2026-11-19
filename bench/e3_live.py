@@ -86,6 +86,8 @@ def main() -> None:
     ap.add_argument("--recover", default="",
                     help="with --expect-unapplied: comma-separated orgs (e.g. org4,org5) to restart after the "
                          "timeout; the run then also requires the change to land within --timeout")
+    ap.add_argument("--parallel-votes", action="store_true",
+                    help="submit all votes before waiting (needed when voters > votingPeriod blocks)")
     ap.add_argument("--out", type=Path, default=ROOT / "bench" / "results" / "e3_live.csv")
     a = ap.parse_args()
     recover = [o for o in a.recover.split(",") if o]
@@ -120,7 +122,7 @@ def main() -> None:
         t0 = time.time()
         pid, targets, datas, rprop = dao.propose(admins[0], actions, desc)
         t1 = time.time()
-        rvotes = dao.vote(pid, voters)
+        rvotes = dao.vote(pid, voters, parallel=a.parallel_votes)
         t2 = time.time()
         dao.finish_voting(pid)
         t3 = time.time()

@@ -75,12 +75,26 @@ class Dao:
         pid = gov.events.ProposalCreated().process_receipt(r)[0]["args"]["proposalId"]
         return pid, list(targets), list(datas), r
 
-    def vote(self, pid: int, voters: list[LocalAccount], support: int = 1) -> list[Any]:
+    def vote(self, pid: int, voters: list[LocalAccount], support: int = 1, parallel: bool = False) -> list[Any]:
+        """Cast one vote per voter. parallel=True submits all votes before waiting for receipts, as
+        independent organizations would; sequential votes take one block each, so on a real chain
+        more than votingPeriod voters would not fit in the voting window."""
         gov = self.chain["VDRGovernor"]
         snap = gov.functions.proposalSnapshot(pid).call()
         if self.chain.head() <= snap:
             self.mine(snap - self.chain.head() + 1)
-        return [self.send(v, gov.functions.castVote(pid, support)) for v in voters]
+        if not parallel:
+            return [self.send(v, gov.functions.castVote(pid, support)) for v in voters]
+        hashes = []
+        for v in voters:
+            tx = gov.functions.castVote(pid, support).build_transaction({
+                "from": v.address, "nonce": self.w3.eth.get_transaction_count(v.address, "pending"),
+                "chainId": self.chain.chain_id})
+            hashes.append(self.w3.eth.send_raw_transaction(v.sign_transaction(tx).raw_transaction))
+        rs = [self.w3.eth.wait_for_transaction_receipt(h, timeout=120) for h in hashes]
+        if any(r["status"] != 1 for r in rs):
+            raise RuntimeError("transaction reverted: castVote")
+        return rs
 
     def finish_voting(self, pid: int) -> None:
         deadline = self.chain["VDRGovernor"].functions.proposalDeadline(pid).call()
