@@ -85,12 +85,17 @@ class Dao:
             self.mine(snap - self.chain.head() + 1)
         if not parallel:
             return [self.send(v, gov.functions.castVote(pid, support)) for v in voters]
-        hashes = []
-        for v in voters:
+        from concurrent.futures import ThreadPoolExecutor
+
+        def cast(v: LocalAccount):
+            # fixed gas (a vote uses ~70k): estimating each vote costs a call per voter on a busy node
             tx = gov.functions.castVote(pid, support).build_transaction({
                 "from": v.address, "nonce": self.w3.eth.get_transaction_count(v.address, "pending"),
-                "chainId": self.chain.chain_id})
-            hashes.append(self.w3.eth.send_raw_transaction(v.sign_transaction(tx).raw_transaction))
+                "chainId": self.chain.chain_id, "gas": 200_000})
+            return self.w3.eth.send_raw_transaction(v.sign_transaction(tx).raw_transaction)
+
+        with ThreadPoolExecutor(max_workers=16) as ex:
+            hashes = list(ex.map(cast, voters))
         rs = [self.w3.eth.wait_for_transaction_receipt(h, timeout=120) for h in hashes]
         if any(r["status"] != 1 for r in rs):
             raise RuntimeError("transaction reverted: castVote")
