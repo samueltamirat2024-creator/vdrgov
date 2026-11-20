@@ -54,7 +54,7 @@ Requirements: Foundry (forge, anvil), solc 0.8.24, Python 3.10 or later.
 ```bash
 git clone --recursive <repo>     # or, from the zip: git submodule update --init --recursive
 cd contracts && forge build && forge test          # 29 contract tests
-cd ../agent && pip install -e ".[test]" && pytest   # 25 agent tests (anvil + Indy simulator)
+cd ../agent && pip install -e ".[test]" && pytest   # 26 agent tests (anvil + Indy simulator)
 python ../bench/e2_lifecycle.py --orgs 5            # E2 gas per operation class
 ```
 
@@ -74,13 +74,15 @@ starts the relay and five agents. Keys in `testbed/local` are development keys i
 To start again from scratch: `./testbed/down.sh && rm -rf testbed/local && ./testbed/up.sh 5`.
 `up.sh N` generates one agent service per organization into `testbed/docker/agents.yml`, and
 `testbed/docker/.env` lists both compose files, so plain `docker compose` commands see all agents.
-`python bench/e6_scale.py --orgs 4 7 10 13` rebuilds the testbed for each N and runs E3 on it.
+`./testbed/up.sh N K` starts K Indy nodes (default 4); `AGENT_POLL` sets the agent poll interval.
+`python bench/e6_scale.py --orgs 4 7 10 13 25 50 --indy-nodes 4` rebuilds the testbed for each
+(N, K) and runs E3 on it.
 
 ## Results so far
 
 Run `python bench/run_all.py --out bench/results` (anvil and the Indy simulator; about 30 minutes).
 
-- Tests: 29 contract tests, 25 agent tests (17 end-to-end).
+- Tests: 29 contract tests, 26 agent tests (18 end-to-end).
 - E1 deployment: 15.9M + 0.35M per founding member gas (17.7M for 5 members, 51.0M for 100).
 - E2 lifecycle with 5 members: 0.76M to 1.47M gas per decision; about 70k gas per vote.
 - E2s: with 100 members a decision costs 5.4M gas, 4.4M of it in 67 votes.
@@ -104,20 +106,39 @@ Testbed results (Docker on one 5-vCPU Xeon host: 4 Besu 26.11.0 QBFT validators 
   to end median 31.5 s; 4 or 5 agent signatures per write.
 - Fewer than M agents (`e3_minority.csv`): with org4 and org5 stopped the executed proposal did not
   reach Indy within 120 s; 3.2 s after they were restarted it was applied once, with 4 signatures.
-- E6 (`bench/e6_scale.py`, `e6_scale.csv`, runs in `e6/`; fresh testbed per N, 5 runs each, all 20
-  applied with >= M signatures):
+- E3, emergency path (`bench/e3_freeze.py`, `e3_freeze_5orgs.csv`, 5 runs, N = 5, guardians 3 of
+  5, 60 s freeze): guardian propose, two approvals and execute on Besu median 6.9 s; freeze
+  executed to role removed on Indy median 3.3 s (2.7 to 3.3 s); after expiry the role is restored
+  by reconciliation, median 27.9 s (bounded by the 60 s reconciliation interval).
+- E4 (`bench/e4_overhead.py`, `e4_overhead.csv`): the same pool before VDRGov takes it over
+  (default trustee, default rules, no agents) and with VDRGov running; the writer is an ENDORSER.
+  Sequential writes (100 each): NYM 3010 ms vs 3012 ms median, SCHEMA 3011 ms vs 3011 ms, set by
+  indy-node's 3 s batch interval. Throughput with 100 requests in flight (1500 writes): NYM 31.4 vs
+  30.8 tx/s, SCHEMA 29.8 vs 28.9 tx/s. With 300 in flight: NYM 81.5 vs 70.1 tx/s, SCHEMA 72.1 vs
+  64.5 tx/s; at that load the five idle agents share the host's 5 vCPUs with the pool and the load
+  generator. VDRGov adds no step to these writes.
+- E6 (`bench/e6_scale.py`, `e6_scale.csv`, runs in `e6/`; fresh testbed per N, 5 runs each, all
+  30 applied with >= M signatures; commit 03bec52, votes submitted in parallel):
 
   | N | M | enforcement median (range) | governance median | gas, all votes | testbed up |
   | --- | --- | --- | --- | --- | --- |
-  | 4 | 3 | 2.12 s (1.11 to 3.14) | 28.8 s | 0.21M | 264 s |
-  | 7 | 5 | 1.64 s (1.61 to 2.14) | 28.4 s | 0.34M | 277 s |
-  | 10 | 7 | 3.18 s (2.68 to 3.68) | 29.3 s | 0.47M | 283 s |
-  | 13 | 9 | 3.71 s (2.67 to 3.72) | 30.2 s | 0.61M | 294 s |
+  | 4 | 3 | 3.12 s (2.61 to 3.17) | 29.4 s | 0.21M | 293 s |
+  | 7 | 5 | 3.63 s (2.61 to 3.66) | 28.9 s | 0.34M | 269 s |
+  | 10 | 7 | 3.67 s (3.65 to 4.78) | 29.2 s | 0.47M | 281 s |
+  | 13 | 9 | 4.68 s (4.17 to 5.74) | 29.3 s | 0.61M | 293 s |
+  | 25 | 17 | 8.41 s (6.30 to 14.71) | 29.2 s | 1.13M | 339 s |
+  | 50 | 34 | 25.77 s (23.27 to 28.49) | 29.5 s | 2.24M | 434 s |
 
-  Vote gas grows linearly (about 67k to 71k per voter); propose, queue and execute gas do not
-  depend on N. Enforcement is about 1.6 to 2.1 s up to N = 7 and 3.2 to 3.7 s at N = 10 to 13,
-  consistent with the agent step cost growing with N (AG). Agents poll every 1 s and the harness
-  every 0.5 s, so differences below 0.5 s are not resolved.
+  Vote gas grows linearly (66k to 71k per voter). From N = 25 all agents, validators and Indy
+  nodes compete for the single host's 5 vCPUs; N = 100 could not be measured on it (load average
+  above 50, Besu RPC errors, agents needed minutes to sign; `history/up_N100_failed.log`).
+- E6, Indy pool size (`e6_nodes.csv`, N = 5, 5 runs each): enforcement median 3.67 s with 7 nodes,
+  3.71 s with 13, 6.55 s with 25; governance unchanged (28.7 to 29.7 s).
+- Agent fixes found by these runs (earlier numbers in `history/`): agents submit a quorum request
+  in a staggered per-request order (indy-node does not answer a second copy of a request still
+  being ordered, and indy-vdr then blocked the agent for ~30 s; a guardian freeze right after a
+  grant took 24 s instead of 3 s), and read M and the trustee keys only when the governance log
+  advances (re-reading every member each poll saturated the host at N = 50).
 
 ## Status and known limitations
 

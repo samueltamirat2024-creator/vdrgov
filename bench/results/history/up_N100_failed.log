@@ -1,0 +1,929 @@
+== 1. testbed configuration (100 organizations, 4 Indy nodes)
+wrote /root/vdrgov/testbed/local
+wrote docker/agents.yml (4 Indy nodes, 100 agents, poll 1.0s)
+== 2. Besu QBFT network
+java.lang.IllegalArgumentException: Output directory already exists.
+QBFT network generated in /root/vdrgov/testbed/docker/besu
+ Network docker_vdr Creating 
+ Network docker_vdr Creating 
+ Network docker_vdr Created 
+ Network docker_vdr Created 
+ Container docker-besu1-1 Creating 
+ Container docker-besu3-1 Creating 
+ Container docker-besu4-1 Creating 
+ Container docker-besu2-1 Creating 
+ Container docker-besu1-1 Created 
+ Container docker-besu3-1 Created 
+ Container docker-besu2-1 Created 
+ Container docker-besu4-1 Created 
+ Container docker-besu3-1 Starting 
+ Container docker-besu4-1 Starting 
+ Container docker-besu1-1 Starting 
+ Container docker-besu2-1 Starting 
+ Container docker-besu3-1 Started 
+ Container docker-besu4-1 Started 
+ Container docker-besu1-1 Started 
+ Container docker-besu2-1 Started 
+== 3. deploy VDRGov contracts
+{
+  "AuthRuleRegistry": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+  "GovernanceLog": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "GuardianModule": "0x0165878A594ca255338adfa4d48449f69242Eb8F",
+  "LedgerConfigRegistry": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+  "MemberRegistry": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+  "ThresholdPolicy": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
+  "TrustRegistry": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+  "VDRGovernor": "0x38a024C0b412B9d1db8BC398140D00F5Af3093D4",
+  "deployBlock": 0,
+  "genesisSeq": 100
+}
+== 4. Indy pool
+ Image docker-agent-org100 Building 
+ Image docker-agent-org86 Building 
+ Image docker-agent-org33 Building 
+ Image docker-agent-org70 Building 
+ Image docker-agent-org54 Building 
+ Image docker-agent-org77 Building 
+ Image docker-agent-org59 Building 
+ Image docker-agent-org29 Building 
+ Image docker-agent-org39 Building 
+ Image docker-agent-org76 Building 
+ Image docker-agent-org19 Building 
+ Image docker-agent-org41 Building 
+ Image docker-agent-org55 Building 
+ Image docker-agent-org72 Building 
+ Image docker-agent-org68 Building 
+ Image docker-agent-org52 Building 
+ Image docker-agent-org1 Building 
+ Image docker-agent-org4 Building 
+ Image docker-agent-org98 Building 
+ Image docker-agent-org38 Building 
+ Image docker-agent-org95 Building 
+ Image docker-agent-org90 Building 
+ Image docker-agent-org10 Building 
+ Image docker-agent-org47 Building 
+ Image docker-agent-org85 Building 
+ Image docker-agent-org45 Building 
+ Image docker-agent-org13 Building 
+ Image docker-agent-org64 Building 
+ Image docker-agent-org97 Building 
+ Image docker-agent-org12 Building 
+ Image docker-agent-org6 Building 
+ Image docker-agent-org78 Building 
+ Image docker-agent-org8 Building 
+ Image docker-agent-org28 Building 
+ Image docker-agent-org22 Building 
+ Image docker-agent-org51 Building 
+ Image docker-agent-org20 Building 
+ Image docker-agent-org82 Building 
+ Image docker-agent-org9 Building 
+ Image docker-agent-org17 Building 
+ Image docker-agent-org62 Building 
+ Image docker-agent-org30 Building 
+ Image docker-agent-org88 Building 
+ Image docker-agent-org31 Building 
+ Image docker-agent-org40 Building 
+ Image docker-agent-org91 Building 
+ Image docker-agent-org36 Building 
+ Image docker-agent-org3 Building 
+ Image docker-agent-org73 Building 
+ Image docker-agent-org24 Building 
+ Image docker-agent-org99 Building 
+ Image docker-agent-org56 Building 
+ Image docker-agent-org66 Building 
+ Image docker-agent-org89 Building 
+ Image docker-agent-org26 Building 
+ Image docker-agent-org71 Building 
+ Image docker-agent-org80 Building 
+ Image docker-agent-org60 Building 
+ Image docker-agent-org2 Building 
+ Image docker-agent-org57 Building 
+ Image docker-agent-org14 Building 
+ Image docker-agent-org35 Building 
+ Image docker-agent-org11 Building 
+ Image docker-agent-org75 Building 
+ Image docker-agent-org58 Building 
+ Image docker-agent-org65 Building 
+ Image docker-agent-org69 Building 
+ Image docker-agent-org34 Building 
+ Image docker-agent-org37 Building 
+ Image docker-agent-org46 Building 
+ Image docker-agent-org93 Building 
+ Image docker-agent-org83 Building 
+ Image docker-agent-org7 Building 
+ Image docker-agent-org53 Building 
+ Image docker-agent-org74 Building 
+ Image docker-agent-org63 Building 
+ Image docker-agent-org42 Building 
+ Image docker-relay Building 
+ Image docker-agent-org49 Building 
+ Image docker-agent-org50 Building 
+ Image docker-agent-org15 Building 
+ Image docker-agent-org25 Building 
+ Image docker-agent-org92 Building 
+ Image docker-agent-org84 Building 
+ Image docker-agent-org48 Building 
+ Image docker-agent-org18 Building 
+ Image docker-agent-org94 Building 
+ Image docker-agent-org43 Building 
+ Image docker-agent-org44 Building 
+ Image docker-agent-org81 Building 
+ Image docker-agent-org67 Building 
+ Image docker-agent-org21 Building 
+ Image docker-agent-org16 Building 
+ Image docker-agent-org61 Building 
+ Image docker-agent-org23 Building 
+ Image docker-agent-org79 Building 
+ Image docker-agent-org27 Building 
+ Image docker-agent-org87 Building 
+ Image docker-agent-org5 Building 
+ Image docker-agent-org96 Building 
+ Image docker-agent-org32 Building 
+ Image docker-agent-org34 Built 
+ Image docker-agent-org6 Built 
+ Image docker-agent-org25 Built 
+ Image docker-agent-org36 Built 
+ Image docker-agent-org18 Built 
+ Image docker-agent-org31 Built 
+ Image docker-agent-org74 Built 
+ Image docker-agent-org75 Built 
+ Image docker-agent-org35 Built 
+ Image docker-agent-org13 Built 
+ Image docker-agent-org2 Built 
+ Image docker-relay Built 
+ Image docker-agent-org49 Built 
+ Image docker-agent-org54 Built 
+ Image docker-agent-org77 Built 
+ Image docker-agent-org57 Built 
+ Image docker-agent-org97 Built 
+ Image docker-agent-org62 Built 
+ Image docker-agent-org19 Built 
+ Image docker-agent-org83 Built 
+ Image docker-agent-org56 Built 
+ Image docker-agent-org48 Built 
+ Image docker-agent-org66 Built 
+ Image docker-agent-org78 Built 
+ Image docker-agent-org5 Built 
+ Image docker-agent-org12 Built 
+ Image docker-agent-org23 Built 
+ Image docker-agent-org10 Built 
+ Image docker-agent-org71 Built 
+ Image docker-agent-org91 Built 
+ Image docker-agent-org64 Built 
+ Image docker-agent-org4 Built 
+ Image docker-agent-org70 Built 
+ Image docker-agent-org14 Built 
+ Image docker-agent-org9 Built 
+ Image docker-agent-org32 Built 
+ Image docker-agent-org45 Built 
+ Image docker-agent-org46 Built 
+ Image docker-agent-org8 Built 
+ Image docker-agent-org47 Built 
+ Image docker-agent-org89 Built 
+ Image docker-agent-org22 Built 
+ Image docker-agent-org33 Built 
+ Image docker-agent-org93 Built 
+ Image docker-agent-org40 Built 
+ Image docker-agent-org15 Built 
+ Image docker-agent-org42 Built 
+ Image docker-agent-org79 Built 
+ Image docker-agent-org99 Built 
+ Image docker-agent-org50 Built 
+ Image docker-agent-org63 Built 
+ Image docker-agent-org60 Built 
+ Image docker-agent-org73 Built 
+ Image docker-agent-org82 Built 
+ Image docker-agent-org87 Built 
+ Image docker-agent-org67 Built 
+ Image docker-agent-org100 Built 
+ Image docker-agent-org29 Built 
+ Image docker-agent-org16 Built 
+ Image docker-agent-org88 Built 
+ Image docker-agent-org28 Built 
+ Image docker-agent-org55 Built 
+ Image docker-agent-org61 Built 
+ Image docker-agent-org86 Built 
+ Image docker-agent-org90 Built 
+ Image docker-agent-org52 Built 
+ Image docker-agent-org3 Built 
+ Image docker-agent-org65 Built 
+ Image docker-agent-org38 Built 
+ Image docker-agent-org95 Built 
+ Image docker-agent-org98 Built 
+ Image docker-agent-org81 Built 
+ Image docker-agent-org53 Built 
+ Image docker-agent-org1 Built 
+ Image docker-agent-org26 Built 
+ Image docker-agent-org59 Built 
+ Image docker-agent-org68 Built 
+ Image docker-agent-org37 Built 
+ Image docker-agent-org92 Built 
+ Image docker-agent-org20 Built 
+ Image docker-agent-org96 Built 
+ Image docker-agent-org85 Built 
+ Image docker-agent-org44 Built 
+ Image docker-agent-org11 Built 
+ Image docker-agent-org80 Built 
+ Image docker-agent-org69 Built 
+ Image docker-agent-org76 Built 
+ Image docker-agent-org17 Built 
+ Image docker-agent-org43 Built 
+ Image docker-agent-org72 Built 
+ Image docker-agent-org51 Built 
+ Image docker-agent-org21 Built 
+ Image docker-agent-org30 Built 
+ Image docker-agent-org94 Built 
+ Image docker-agent-org39 Built 
+ Image docker-agent-org24 Built 
+ Image docker-agent-org27 Built 
+ Image docker-agent-org58 Built 
+ Image docker-agent-org84 Built 
+ Image docker-agent-org41 Built 
+ Image docker-agent-org7 Built 
+ Image docker-indy1 Building 
+ Image docker-indy3 Building 
+ Image docker-indy4 Building 
+ Image docker-indy2 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.99kB done
+#1 DONE 0.0s
+
+#2 [indy1 internal] load build definition from Dockerfile
+#2 transferring dockerfile: 757B done
+#2 DONE 0.0s
+
+#3 [indy4 internal] load metadata for ghcr.io/hyperledger/indy-node-container/indy_node:1.13.2-ubuntu20-1.2.10
+#3 DONE 0.3s
+
+#4 [indy3 internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [indy1 internal] load build context
+#5 DONE 0.0s
+
+#6 [indy1 1/3] FROM ghcr.io/hyperledger/indy-node-container/indy_node:1.13.2-ubuntu20-1.2.10@sha256:153a64dd708a889ae9b0204f4b455c6775c4efe0ebe897a80d7d9d732b735435
+#6 resolve ghcr.io/hyperledger/indy-node-container/indy_node:1.13.2-ubuntu20-1.2.10@sha256:153a64dd708a889ae9b0204f4b455c6775c4efe0ebe897a80d7d9d732b735435 0.0s done
+#6 resolve ghcr.io/hyperledger/indy-node-container/indy_node:1.13.2-ubuntu20-1.2.10@sha256:153a64dd708a889ae9b0204f4b455c6775c4efe0ebe897a80d7d9d732b735435 0.0s done
+#6 DONE 0.1s
+
+#5 [indy1 internal] load build context
+#5 transferring context: 35B done
+#5 DONE 0.0s
+
+#7 [indy4 2/3] COPY start_node.sh /usr/local/bin/start_node.sh
+#7 CACHED
+
+#8 [indy4 3/3] RUN chmod +x /usr/local/bin/start_node.sh
+#8 CACHED
+
+#9 [indy3] exporting to image
+#9 exporting layers done
+#9 exporting manifest sha256:5ed31d7b8c926dac852954d041012e31e327096d46904d52cd5cb127fa1868af 0.0s done
+#9 exporting config sha256:a929c6051584b034b88605a90c9e679ef83fbe50e3adfeadb959bb802cf1e493 0.0s done
+#9 exporting attestation manifest sha256:2c5335b3e8d332661d683f4a063bfdd741fa62eb0171ff92bddf168f35b15a68
+#9 exporting attestation manifest sha256:2c5335b3e8d332661d683f4a063bfdd741fa62eb0171ff92bddf168f35b15a68 0.1s done
+#9 exporting manifest list sha256:ae0a07d8d46a910ddbccb8ce4248106a45c7f57a4cc19a376dcc351b02799a20
+#9 exporting manifest list sha256:ae0a07d8d46a910ddbccb8ce4248106a45c7f57a4cc19a376dcc351b02799a20 0.2s done
+#9 naming to docker.io/library/docker-indy3:latest 0.0s done
+#9 unpacking to docker.io/library/docker-indy3:latest 0.0s done
+#9 DONE 0.6s
+
+#10 [indy4] exporting to image
+#10 exporting layers done
+#10 exporting manifest sha256:a089d63faec0d64d82661f12c5d87df68928ed397eefe62d964a4e579f20c4fc done
+#10 exporting config sha256:8272cc8830b9a96504b2a85f953adbae465e318701f925bc05f0bb095ef60d2c done
+#10 exporting attestation manifest sha256:270c6d4f7d4fbd85dded40719af091d4c1465d68d274bd122dcb79d39ed6f8de 0.2s done
+#10 exporting manifest list sha256:becc818f793a2e2295a0ee800c042cad502675d7b348eb8f64c26f09ea74be77 0.1s done
+#10 naming to docker.io/library/docker-indy4:latest 0.0s done
+#10 unpacking to docker.io/library/docker-indy4:latest 0.0s done
+#10 DONE 0.6s
+
+#11 [indy2] exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:cd84c0cb628fb6b1a9c52d34d150bcbb97e5180bd96d117be1a978507c8a8227 done
+#11 exporting config sha256:33ce33018b5f128167895ca19b81a6e6c6bdd090750a14b67570557e4318c41d 0.0s done
+#11 exporting attestation manifest sha256:71f224665067a25abda5419a76619a6b8c2ba75d758b631bc7489e70b7bc3970 0.1s done
+#11 exporting manifest list sha256:e58f647c96b36ad23013f497937a521154e0d88622561db0772057ff35c75def 0.2s done
+#11 naming to docker.io/library/docker-indy2:latest 0.0s done
+#11 unpacking to docker.io/library/docker-indy2:latest 0.0s done
+#11 DONE 0.6s
+
+#12 [indy1] exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:496a85cb7b716c49383962a261080a94a53907b54b8952d5df8550a059e76097 0.0s done
+#12 exporting config sha256:24c345a312815bc2e1cc5a4f0c742e133a85aef4022bd7ac4befb0981b0e8e0d 0.1s done
+#12 exporting attestation manifest sha256:ad5169b9be3d6b04822f1a63f60e3ec77e9f408c33fa7abf6e0899e2ee90ccd6 0.2s done
+#12 exporting manifest list sha256:9b7e5b2027d154df48008fd1515fb2384e7115a533c8b9d4e5f1b7380c0d06d8 0.1s done
+#12 naming to docker.io/library/docker-indy1:latest 0.0s done
+#12 unpacking to docker.io/library/docker-indy1:latest 0.0s done
+#12 DONE 0.6s
+
+#13 [indy4] resolving provenance for metadata file
+#13 ...
+
+#14 [indy3] resolving provenance for metadata file
+#14 DONE 0.1s
+
+#15 [indy2] resolving provenance for metadata file
+#15 DONE 0.2s
+
+#13 [indy4] resolving provenance for metadata file
+#13 DONE 0.3s
+
+#16 [indy1] resolving provenance for metadata file
+#16 DONE 0.0s
+ Image docker-indy4 Built 
+ Image docker-indy1 Built 
+ Image docker-indy2 Built 
+ Image docker-indy3 Built 
+ Volume docker_indy-shared Creating 
+ Volume docker_indy-shared Creating 
+ Volume docker_indy-shared Created 
+ Volume docker_indy-shared Created 
+ Container docker-indy4-1 Creating 
+ Container docker-indy1-1 Creating 
+ Container docker-indy2-1 Creating 
+ Container docker-indy3-1 Creating 
+ Container docker-indy1-1 Created 
+ Container docker-indy3-1 Created 
+ Container docker-indy2-1 Created 
+ Container docker-indy4-1 Created 
+ Container docker-indy2-1 Starting 
+ Container docker-indy4-1 Starting 
+ Container docker-indy3-1 Starting 
+ Container docker-indy1-1 Starting 
+ Container docker-indy2-1 Started 
+ Container docker-indy4-1 Started 
+ Container docker-indy3-1 Started 
+ Container docker-indy1-1 Started 
+ Container docker-relay-1 Creating 
+ Container docker-relay-1 Created 
+ Container docker-relay-1 Starting 
+ Container docker-relay-1 Started 
+ Container docker-agent-org1-run-1526459a4c48 Creating 
+ Container docker-agent-org1-run-1526459a4c48 Created 
+Indy pool not ready (Pool timeout: Request was interrupted); retrying in 5s
+Indy pool ready: HEaNpijsnSiJSkSA78E7Kg is a TRUSTEE
+ docker-indy1-1 Copying docker-indy1-1:/shared/pool_transactions_genesis to /root/vdrgov/testbed/local/pool_transactions_genesis
+ docker-indy1-1 Copied docker-indy1-1:/shared/pool_transactions_genesis to /root/vdrgov/testbed/local/pool_transactions_genesis
+== 5. Indy bootstrap: governance AUTH_RULEs = M agent signatures, demote default trustee
+ Container docker-relay-1 Running 
+ Container docker-agent-org1-run-10d348f89e34 Creating 
+ Container docker-agent-org1-run-10d348f89e34 Created 
+AUTH_RULE 1 ADD role REPLY 
+AUTH_RULE 1 ADD role REPLY 
+AUTH_RULE 1 ADD role REPLY 
+AUTH_RULE 1 ADD role REPLY 
+AUTH_RULE 1 EDIT role REPLY 
+AUTH_RULE 1 EDIT role REPLY 
+AUTH_RULE 1 EDIT role REPLY 
+AUTH_RULE 1 EDIT role REPLY 
+AUTH_RULE 1 EDIT role REPLY 
+AUTH_RULE 1 EDIT role REPLY 
+AUTH_RULE 1 EDIT role REPLY 
+AUTH_RULE 1 EDIT role REPLY 
+AUTH_RULE 1 EDIT role REPLY 
+AUTH_RULE 1 EDIT role REPLY 
+AUTH_RULE 1 EDIT role REPLY 
+AUTH_RULE 1 EDIT role REPLY 
+AUTH_RULE 1 EDIT role REPLY 
+AUTH_RULE 1 EDIT role REPLY 
+AUTH_RULE 1 EDIT role REPLY 
+AUTH_RULE 1 EDIT role REPLY 
+AUTH_RULE 1 EDIT role REPLY 
+AUTH_RULE 1 EDIT role REPLY 
+AUTH_RULE 1 EDIT role REPLY 
+AUTH_RULE 1 EDIT role REPLY 
+AUTH_RULE 0 ADD services REPLY 
+AUTH_RULE 0 EDIT services REPLY 
+AUTH_RULE 0 EDIT services REPLY 
+AUTH_RULE 109 ADD action REPLY 
+AUTH_RULE 109 EDIT action REPLY 
+AUTH_RULE 111 EDIT action REPLY 
+AUTH_RULE 118 ADD action REPLY 
+AUTH_RULE 9 EDIT * REPLY 
+AUTH_RULE 120 EDIT * REPLY 
+AUTH_RULE 122 EDIT * REPLY 
+AUTH_RULE 4 ADD * REPLY 
+AUTH_RULE 4 EDIT * REPLY 
+AUTH_RULE 5 ADD * REPLY 
+AUTH_RULE 8 ADD * REPLY 
+demote default trustee REPLY 
+== 6. relay and 100 Governance Agents
+ Container docker-relay-1 Running 
+ Container docker-agent-org12-1 Creating 
+ Container docker-agent-org28-1 Creating 
+ Container docker-agent-org99-1 Creating 
+ Container docker-agent-org60-1 Creating 
+ Container docker-agent-org2-1 Creating 
+ Container docker-agent-org61-1 Creating 
+ Container docker-agent-org1-1 Creating 
+ Container docker-agent-org62-1 Creating 
+ Container docker-agent-org10-1 Creating 
+ Container docker-agent-org32-1 Creating 
+ Container docker-agent-org63-1 Creating 
+ Container docker-agent-org29-1 Creating 
+ Container docker-agent-org3-1 Creating 
+ Container docker-agent-org64-1 Creating 
+ Container docker-agent-org14-1 Creating 
+ Container docker-agent-org31-1 Creating 
+ Container docker-agent-org30-1 Creating 
+ Container docker-agent-org13-1 Creating 
+ Container docker-agent-org15-1 Creating 
+ Container docker-agent-org100-1 Creating 
+ Container docker-agent-org33-1 Creating 
+ Container docker-agent-org65-1 Creating 
+ Container docker-agent-org16-1 Creating 
+ Container docker-agent-org11-1 Creating 
+ Container docker-agent-org34-1 Creating 
+ Container docker-agent-org66-1 Creating 
+ Container docker-agent-org67-1 Creating 
+ Container docker-agent-org17-1 Creating 
+ Container docker-agent-org18-1 Creating 
+ Container docker-agent-org68-1 Creating 
+ Container docker-agent-org19-1 Creating 
+ Container docker-agent-org69-1 Creating 
+ Container docker-agent-org35-1 Creating 
+ Container docker-agent-org7-1 Creating 
+ Container docker-agent-org48-1 Creating 
+ Container docker-agent-org54-1 Creating 
+ Container docker-agent-org70-1 Creating 
+ Container docker-agent-org55-1 Creating 
+ Container docker-agent-org36-1 Creating 
+ Container docker-agent-org49-1 Creating 
+ Container docker-agent-org71-1 Creating 
+ Container docker-agent-org37-1 Creating 
+ Container docker-agent-org38-1 Creating 
+ Container docker-agent-org39-1 Creating 
+ Container docker-agent-org57-1 Creating 
+ Container docker-agent-org5-1 Creating 
+ Container docker-agent-org4-1 Creating 
+ Container docker-agent-org58-1 Creating 
+ Container docker-agent-org50-1 Creating 
+ Container docker-agent-org21-1 Creating 
+ Container docker-agent-org59-1 Creating 
+ Container docker-agent-org40-1 Creating 
+ Container docker-agent-org51-1 Creating 
+ Container docker-agent-org6-1 Creating 
+ Container docker-agent-org52-1 Creating 
+ Container docker-agent-org22-1 Creating 
+ Container docker-agent-org23-1 Creating 
+ Container docker-agent-org72-1 Creating 
+ Container docker-agent-org41-1 Creating 
+ Container docker-agent-org73-1 Creating 
+ Container docker-agent-org74-1 Creating 
+ Container docker-agent-org42-1 Creating 
+ Container docker-agent-org75-1 Creating 
+ Container docker-agent-org56-1 Creating 
+ Container docker-agent-org77-1 Creating 
+ Container docker-agent-org9-1 Creating 
+ Container docker-agent-org53-1 Creating 
+ Container docker-agent-org80-1 Creating 
+ Container docker-agent-org91-1 Creating 
+ Container docker-agent-org43-1 Creating 
+ Container docker-agent-org47-1 Creating 
+ Container docker-agent-org44-1 Creating 
+ Container docker-agent-org24-1 Creating 
+ Container docker-agent-org45-1 Creating 
+ Container docker-agent-org46-1 Creating 
+ Container docker-agent-org25-1 Creating 
+ Container docker-agent-org26-1 Creating 
+ Container docker-agent-org27-1 Creating 
+ Container docker-agent-org8-1 Creating 
+ Container docker-agent-org81-1 Creating 
+ Container docker-agent-org82-1 Creating 
+ Container docker-agent-org83-1 Creating 
+ Container docker-agent-org84-1 Creating 
+ Container docker-agent-org85-1 Creating 
+ Container docker-agent-org76-1 Creating 
+ Container docker-agent-org86-1 Creating 
+ Container docker-agent-org87-1 Creating 
+ Container docker-agent-org78-1 Creating 
+ Container docker-agent-org88-1 Creating 
+ Container docker-agent-org79-1 Creating 
+ Container docker-agent-org89-1 Creating 
+ Container docker-agent-org94-1 Creating 
+ Container docker-agent-org90-1 Creating 
+ Container docker-agent-org95-1 Creating 
+ Container docker-agent-org96-1 Creating 
+ Container docker-agent-org92-1 Creating 
+ Container docker-agent-org97-1 Creating 
+ Container docker-agent-org93-1 Creating 
+ Container docker-agent-org98-1 Creating 
+ Container docker-agent-org20-1 Creating 
+ Container docker-agent-org42-1 Created 
+ Container docker-agent-org53-1 Created 
+ Container docker-agent-org68-1 Created 
+ Container docker-agent-org39-1 Created 
+ Container docker-agent-org66-1 Created 
+ Container docker-agent-org46-1 Created 
+ Container docker-agent-org34-1 Created 
+ Container docker-agent-org18-1 Created 
+ Container docker-agent-org90-1 Created 
+ Container docker-agent-org65-1 Created 
+ Container docker-agent-org91-1 Created 
+ Container docker-agent-org52-1 Created 
+ Container docker-agent-org37-1 Created 
+ Container docker-agent-org11-1 Created 
+ Container docker-agent-org67-1 Created 
+ Container docker-agent-org4-1 Created 
+ Container docker-agent-org16-1 Created 
+ Container docker-agent-org59-1 Created 
+ Container docker-agent-org89-1 Created 
+ Container docker-agent-org76-1 Created 
+ Container docker-agent-org80-1 Created 
+ Container docker-agent-org21-1 Created 
+ Container docker-agent-org23-1 Created 
+ Container docker-agent-org45-1 Created 
+ Container docker-agent-org30-1 Created 
+ Container docker-agent-org28-1 Created 
+ Container docker-agent-org78-1 Created 
+ Container docker-agent-org85-1 Created 
+ Container docker-agent-org64-1 Created 
+ Container docker-agent-org2-1 Created 
+ Container docker-agent-org99-1 Created 
+ Container docker-agent-org6-1 Created 
+ Container docker-agent-org44-1 Created 
+ Container docker-agent-org84-1 Created 
+ Container docker-agent-org70-1 Created 
+ Container docker-agent-org54-1 Created 
+ Container docker-agent-org98-1 Created 
+ Container docker-agent-org74-1 Created 
+ Container docker-agent-org7-1 Created 
+ Container docker-agent-org24-1 Created 
+ Container docker-agent-org50-1 Created 
+ Container docker-agent-org19-1 Created 
+ Container docker-agent-org1-1 Created 
+ Container docker-agent-org55-1 Created 
+ Container docker-agent-org97-1 Created 
+ Container docker-agent-org36-1 Created 
+ Container docker-agent-org5-1 Created 
+ Container docker-agent-org88-1 Created 
+ Container docker-agent-org83-1 Created 
+ Container docker-agent-org77-1 Created 
+ Container docker-agent-org43-1 Created 
+ Container docker-agent-org35-1 Created 
+ Container docker-agent-org75-1 Created 
+ Container docker-agent-org38-1 Created 
+ Container docker-agent-org49-1 Created 
+ Container docker-agent-org8-1 Created 
+ Container docker-agent-org56-1 Created 
+ Container docker-agent-org27-1 Created 
+ Container docker-agent-org20-1 Created 
+ Container docker-agent-org57-1 Created 
+ Container docker-agent-org3-1 Created 
+ Container docker-agent-org51-1 Created 
+ Container docker-agent-org93-1 Created 
+ Container docker-agent-org10-1 Created 
+ Container docker-agent-org60-1 Created 
+ Container docker-agent-org26-1 Created 
+ Container docker-agent-org58-1 Created 
+ Container docker-agent-org41-1 Created 
+ Container docker-agent-org94-1 Created 
+ Container docker-agent-org47-1 Created 
+ Container docker-agent-org96-1 Created 
+ Container docker-agent-org17-1 Created 
+ Container docker-agent-org9-1 Created 
+ Container docker-agent-org95-1 Created 
+ Container docker-agent-org22-1 Created 
+ Container docker-agent-org32-1 Created 
+ Container docker-agent-org72-1 Created 
+ Container docker-agent-org31-1 Created 
+ Container docker-agent-org25-1 Created 
+ Container docker-agent-org13-1 Created 
+ Container docker-agent-org14-1 Created 
+ Container docker-agent-org69-1 Created 
+ Container docker-agent-org86-1 Created 
+ Container docker-agent-org100-1 Created 
+ Container docker-agent-org92-1 Created 
+ Container docker-agent-org79-1 Created 
+ Container docker-agent-org61-1 Created 
+ Container docker-agent-org12-1 Created 
+ Container docker-agent-org15-1 Created 
+ Container docker-agent-org73-1 Created 
+ Container docker-agent-org48-1 Created 
+ Container docker-agent-org81-1 Created 
+ Container docker-agent-org33-1 Created 
+ Container docker-agent-org63-1 Created 
+ Container docker-agent-org87-1 Created 
+ Container docker-agent-org29-1 Created 
+ Container docker-agent-org40-1 Created 
+ Container docker-agent-org82-1 Created 
+ Container docker-agent-org71-1 Created 
+ Container docker-agent-org62-1 Created 
+ Container docker-agent-org2-1 Starting 
+ Container docker-agent-org23-1 Starting 
+ Container docker-agent-org48-1 Starting 
+ Container docker-agent-org55-1 Starting 
+ Container docker-agent-org70-1 Starting 
+ Container docker-agent-org91-1 Starting 
+ Container docker-agent-org21-1 Starting 
+ Container docker-agent-org36-1 Starting 
+ Container docker-agent-org56-1 Starting 
+ Container docker-agent-org74-1 Starting 
+ Container docker-agent-org27-1 Starting 
+ Container docker-agent-org58-1 Starting 
+ Container docker-agent-org51-1 Starting 
+ Container docker-agent-org29-1 Starting 
+ Container docker-agent-org83-1 Starting 
+ Container docker-agent-org45-1 Starting 
+ Container docker-agent-org41-1 Starting 
+ Container docker-agent-org11-1 Starting 
+ Container docker-agent-org80-1 Starting 
+ Container docker-agent-org39-1 Starting 
+ Container docker-agent-org19-1 Starting 
+ Container docker-agent-org63-1 Starting 
+ Container docker-agent-org38-1 Starting 
+ Container docker-agent-org79-1 Starting 
+ Container docker-agent-org6-1 Starting 
+ Container docker-agent-org66-1 Starting 
+ Container docker-agent-org46-1 Starting 
+ Container docker-agent-org52-1 Starting 
+ Container docker-agent-org7-1 Starting 
+ Container docker-agent-org3-1 Starting 
+ Container docker-agent-org89-1 Starting 
+ Container docker-agent-org93-1 Starting 
+ Container docker-agent-org26-1 Starting 
+ Container docker-agent-org42-1 Starting 
+ Container docker-agent-org4-1 Starting 
+ Container docker-agent-org31-1 Starting 
+ Container docker-agent-org43-1 Starting 
+ Container docker-agent-org86-1 Starting 
+ Container docker-agent-org14-1 Starting 
+ Container docker-agent-org22-1 Starting 
+ Container docker-agent-org30-1 Starting 
+ Container docker-agent-org40-1 Starting 
+ Container docker-agent-org67-1 Starting 
+ Container docker-agent-org17-1 Starting 
+ Container docker-agent-org54-1 Starting 
+ Container docker-agent-org78-1 Starting 
+ Container docker-agent-org1-1 Starting 
+ Container docker-agent-org24-1 Starting 
+ Container docker-agent-org34-1 Starting 
+ Container docker-agent-org73-1 Starting 
+ Container docker-agent-org49-1 Starting 
+ Container docker-agent-org85-1 Starting 
+ Container docker-agent-org81-1 Starting 
+ Container docker-agent-org99-1 Starting 
+ Container docker-agent-org18-1 Starting 
+ Container docker-agent-org12-1 Starting 
+ Container docker-agent-org37-1 Starting 
+ Container docker-agent-org87-1 Starting 
+ Container docker-agent-org13-1 Starting 
+ Container docker-agent-org32-1 Starting 
+ Container docker-agent-org28-1 Starting 
+ Container docker-agent-org65-1 Starting 
+ Container docker-agent-org97-1 Starting 
+ Container docker-agent-org88-1 Starting 
+ Container docker-agent-org47-1 Starting 
+ Container docker-agent-org53-1 Starting 
+ Container docker-agent-org82-1 Starting 
+ Container docker-agent-org77-1 Starting 
+ Container docker-agent-org68-1 Starting 
+ Container docker-agent-org72-1 Starting 
+ Container docker-agent-org10-1 Starting 
+ Container docker-agent-org57-1 Starting 
+ Container docker-agent-org60-1 Starting 
+ Container docker-agent-org92-1 Starting 
+ Container docker-agent-org59-1 Starting 
+ Container docker-agent-org96-1 Starting 
+ Container docker-agent-org8-1 Starting 
+ Container docker-agent-org35-1 Starting 
+ Container docker-agent-org100-1 Starting 
+ Container docker-agent-org90-1 Starting 
+ Container docker-agent-org76-1 Starting 
+ Container docker-agent-org44-1 Starting 
+ Container docker-agent-org64-1 Starting 
+ Container docker-agent-org25-1 Starting 
+ Container docker-agent-org50-1 Starting 
+ Container docker-agent-org15-1 Starting 
+ Container docker-agent-org33-1 Starting 
+ Container docker-agent-org98-1 Starting 
+ Container docker-agent-org16-1 Starting 
+ Container docker-agent-org5-1 Starting 
+ Container docker-agent-org20-1 Starting 
+ Container docker-agent-org61-1 Starting 
+ Container docker-agent-org94-1 Starting 
+ Container docker-agent-org9-1 Starting 
+ Container docker-agent-org62-1 Starting 
+ Container docker-agent-org71-1 Starting 
+ Container docker-agent-org75-1 Starting 
+ Container docker-agent-org84-1 Starting 
+ Container docker-agent-org69-1 Starting 
+ Container docker-agent-org95-1 Starting 
+ Container docker-agent-org2-1 Started 
+ Container docker-agent-org23-1 Started 
+ Container docker-agent-org48-1 Started 
+ Container docker-agent-org55-1 Started 
+ Container docker-agent-org70-1 Started 
+ Container docker-agent-org91-1 Started 
+ Container docker-agent-org21-1 Started 
+ Container docker-agent-org36-1 Started 
+ Container docker-agent-org56-1 Started 
+ Container docker-agent-org74-1 Started 
+ Container docker-agent-org27-1 Started 
+ Container docker-agent-org58-1 Started 
+ Container docker-agent-org51-1 Started 
+ Container docker-agent-org29-1 Started 
+ Container docker-agent-org83-1 Started 
+ Container docker-agent-org45-1 Started 
+ Container docker-agent-org41-1 Started 
+ Container docker-agent-org11-1 Started 
+ Container docker-agent-org80-1 Started 
+ Container docker-agent-org39-1 Started 
+ Container docker-agent-org19-1 Started 
+ Container docker-agent-org63-1 Started 
+ Container docker-agent-org38-1 Started 
+ Container docker-agent-org79-1 Started 
+ Container docker-agent-org6-1 Started 
+ Container docker-agent-org66-1 Started 
+ Container docker-agent-org46-1 Started 
+ Container docker-agent-org52-1 Started 
+ Container docker-agent-org7-1 Started 
+ Container docker-agent-org3-1 Started 
+ Container docker-agent-org89-1 Started 
+ Container docker-agent-org93-1 Started 
+ Container docker-agent-org26-1 Started 
+ Container docker-agent-org42-1 Started 
+ Container docker-agent-org4-1 Started 
+ Container docker-agent-org31-1 Started 
+ Container docker-agent-org43-1 Started 
+ Container docker-agent-org86-1 Started 
+ Container docker-agent-org14-1 Started 
+ Container docker-agent-org22-1 Started 
+ Container docker-agent-org30-1 Started 
+ Container docker-agent-org40-1 Started 
+ Container docker-agent-org67-1 Started 
+ Container docker-agent-org17-1 Started 
+ Container docker-agent-org54-1 Started 
+ Container docker-agent-org78-1 Started 
+ Container docker-agent-org1-1 Started 
+ Container docker-agent-org24-1 Started 
+ Container docker-agent-org34-1 Started 
+ Container docker-agent-org73-1 Started 
+ Container docker-agent-org49-1 Started 
+ Container docker-agent-org85-1 Started 
+ Container docker-agent-org81-1 Started 
+ Container docker-agent-org99-1 Started 
+ Container docker-agent-org18-1 Started 
+ Container docker-agent-org12-1 Started 
+ Container docker-agent-org37-1 Started 
+ Container docker-agent-org87-1 Started 
+ Container docker-agent-org13-1 Started 
+ Container docker-agent-org32-1 Started 
+ Container docker-agent-org28-1 Started 
+ Container docker-agent-org65-1 Started 
+ Container docker-agent-org97-1 Started 
+ Container docker-agent-org88-1 Started 
+ Container docker-agent-org47-1 Started 
+ Container docker-agent-org53-1 Started 
+ Container docker-agent-org82-1 Started 
+ Container docker-agent-org77-1 Started 
+ Container docker-agent-org68-1 Started 
+ Container docker-agent-org72-1 Started 
+ Container docker-agent-org10-1 Started 
+ Container docker-agent-org57-1 Started 
+ Container docker-agent-org60-1 Started 
+ Container docker-agent-org92-1 Started 
+ Container docker-agent-org59-1 Started 
+ Container docker-agent-org96-1 Started 
+ Container docker-agent-org8-1 Started 
+ Container docker-agent-org35-1 Started 
+ Container docker-agent-org100-1 Started 
+ Container docker-agent-org90-1 Started 
+ Container docker-agent-org76-1 Started 
+ Container docker-agent-org44-1 Started 
+ Container docker-agent-org64-1 Started 
+ Container docker-agent-org25-1 Started 
+ Container docker-agent-org50-1 Started 
+ Container docker-agent-org15-1 Started 
+ Container docker-agent-org33-1 Started 
+ Container docker-agent-org98-1 Started 
+ Container docker-agent-org16-1 Started 
+ Container docker-agent-org5-1 Started 
+ Container docker-agent-org20-1 Started 
+ Container docker-agent-org61-1 Started 
+ Container docker-agent-org94-1 Started 
+ Container docker-agent-org9-1 Started 
+ Container docker-agent-org62-1 Started 
+ Container docker-agent-org71-1 Started 
+ Container docker-agent-org75-1 Started 
+ Container docker-agent-org84-1 Started 
+ Container docker-agent-org69-1 Started 
+ Container docker-agent-org95-1 Started 
+agent-org69-1  | 2026-11-20 07:13:26,464 vdrgov.agent INFO org69: starting as Umfd7qFMcRLZUWrUrN2a9K; chain 1337 head 346; governance seq 100; last applied seq 0
+agent-org93-1  | 2026-11-20 07:11:40,740 vdrgov.agent INFO org93: starting as 6SjpocTE9t7eGc5ieKEUVa; chain 1337 head 293; governance seq 100; last applied seq 0
+agent-org9-1   | 2026-11-20 07:13:18,118 vdrgov.agent INFO org9: starting as PCw9Ri6jkRt8KTtBsL6Lfe; chain 1337 head 341; governance seq 100; last applied seq 0
+agent-org10-1  | 2026-11-20 07:12:36,014 vdrgov.agent INFO org10: starting as 3VCL2YS4S5Le54EmpNHuCy; chain 1337 head 320; governance seq 100; last applied seq 0
+agent-org84-1  | 2026-11-20 07:13:24,728 vdrgov.agent INFO org84: starting as 9hgZFuQt9cm49kXjtyhQd5; chain 1337 head 345; governance seq 100; last applied seq 0
+agent-org31-1  | 2026-11-20 07:11:49,713 vdrgov.agent INFO org31: starting as 4ve7LjeTTmRw5ZPTNGbDjK; chain 1337 head 297; governance seq 100; last applied seq 0
+agent-org81-1  | 2026-11-20 07:12:11,389 vdrgov.agent INFO org81: starting as TRwaDeFEqcnBR2nDkzn3hu; chain 1337 head 308; governance seq 100; last applied seq 0
+agent-org95-1  | 2026-11-20 07:13:29,681 vdrgov.agent INFO org95: starting as CXCUsMkg7vRgWtk7eHxHTM; chain 1337 head 347; governance seq 100; last applied seq 0
+agent-org15-1  | 2026-11-20 07:13:04,396 vdrgov.agent INFO org15: starting as LUpkNkQ8AEg2gKGN6gSvK3; chain 1337 head 335; governance seq 100; last applied seq 0
+agent-org68-1  | 2026-11-20 07:12:34,706 vdrgov.agent INFO org68: starting as B7zD38HoqQ3tRWujCGZSph; chain 1337 head 320; governance seq 100; last applied seq 0
+agent-org29-1  | 2026-11-20 07:11:22,840 vdrgov.agent INFO org29: starting as 4jZMd5LwK1rVP7KB5nXqMX; chain 1337 head 284; governance seq 100; last applied seq 0
+agent-org79-1  | 2026-11-20 07:11:39,120 vdrgov.agent INFO org79: starting as VpNYwsCto33m2HvvTUfZAq; chain 1337 head 290; governance seq 100; last applied seq 0
+agent-org79-1  | 2026-11-20 07:13:03,283 vdrgov.agent INFO org79: starting as VpNYwsCto33m2HvvTUfZAq; chain 1337 head 334; governance seq 100; last applied seq 100
+agent-org71-1  | 2026-11-20 07:13:21,960 vdrgov.agent INFO org71: starting as 7jdwCseZcMdhNRgzoZV5ZV; chain 1337 head 343; governance seq 100; last applied seq 0
+agent-org48-1  | 2026-11-20 07:11:15,906 vdrgov.agent INFO org48: starting as 2QtfQCNuFhv9DZntDScYA3; chain 1337 head 280; governance seq 100; last applied seq 0
+agent-org85-1  | 2026-11-20 07:12:08,675 vdrgov.agent INFO org85: starting as 2BAgk26vxZ7WY4L5Q2igpN; chain 1337 head 307; governance seq 100; last applied seq 0
+agent-org77-1  | 2026-11-20 07:12:30,280 vdrgov.agent INFO org77: starting as 9mas1BSKt47r8dfp3FqwPM; chain 1337 head 318; governance seq 100; last applied seq 0
+agent-org53-1  | 2026-11-20 07:12:27,978 vdrgov.agent INFO org53: starting as 6Yo8hXguAcZ6yAt5dAsjUn; chain 1337 head 317; governance seq 100; last applied seq 0
+agent-org85-1  | 2026-11-20 07:12:28,171 vdrgov.agent INFO org85: starting as 2BAgk26vxZ7WY4L5Q2igpN; chain 1337 head 317; governance seq 100; last applied seq 100
+agent-org73-1  | 2026-11-20 07:12:05,941 vdrgov.agent INFO org73: starting as QsoNL5MXgJDagjGEJy2MZR; chain 1337 head 305; governance seq 100; last applied seq 0
+agent-org36-1  | 2026-11-20 07:11:15,962 vdrgov.agent INFO org36: starting as GTGSaY5pstQCwSWVz8pPPZ; chain 1337 head 281; governance seq 100; last applied seq 0
+agent-org16-1  | 2026-11-20 07:13:08,719 vdrgov.agent INFO org16: starting as ECECr1moRQB4HcYM2eVRzQ; chain 1337 head 337; governance seq 100; last applied seq 0
+agent-org64-1  | 2026-11-20 07:12:59,428 vdrgov.agent INFO org64: starting as dK6nFxCTDpdWwDS5MBq6J; chain 1337 head 332; governance seq 100; last applied seq 0
+agent-org70-1  | 2026-11-20 07:11:12,847 vdrgov.agent INFO org70: starting as 432pDP498V5GT5uTrJyc7E; chain 1337 head 279; governance seq 100; last applied seq 0
+agent-org49-1  | 2026-11-20 07:12:09,720 vdrgov.agent INFO org49: starting as TsG4YE96DX8tGmeuhrVih7; chain 1337 head 308; governance seq 100; last applied seq 0
+agent-org52-1  | 2026-11-20 07:11:39,961 vdrgov.agent INFO org52: starting as NEorcJv9ErJWCJkA3JN6V8; chain 1337 head 292; governance seq 100; last applied seq 0
+agent-org52-1  | 2026-11-20 07:12:08,072 vdrgov.agent INFO org52: starting as NEorcJv9ErJWCJkA3JN6V8; chain 1337 head 307; governance seq 100; last applied seq 100
+agent-org8-1   | 2026-11-20 07:12:48,032 vdrgov.agent INFO org8: starting as YYFu9AX4h1BbYsdokVtXZo; chain 1337 head 326; governance seq 100; last applied seq 0
+agent-org56-1  | 2026-11-20 07:11:18,521 vdrgov.agent INFO org56: starting as WgGXvVVomYHYj98xgXd2Dd; chain 1337 head 282; governance seq 100; last applied seq 0
+agent-org73-1  | 2026-11-20 07:13:06,614 vdrgov.agent INFO org73: starting as QsoNL5MXgJDagjGEJy2MZR; chain 1337 head 336; governance seq 100; last applied seq 100
+agent-org40-1  | 2026-11-20 07:11:55,173 vdrgov.agent INFO org40: starting as A2XDjjSVWmgtBhyse53FxL; chain 1337 head 300; governance seq 100; last applied seq 0
+agent-org46-1  | 2026-11-20 07:11:39,224 vdrgov.agent INFO org46: starting as TpEPuk8JeNsCnuZ3JLEmZd; chain 1337 head 292; governance seq 100; last applied seq 0
+agent-org88-1  | 2026-11-20 07:12:26,375 vdrgov.agent INFO org88: starting as BRvjz194vApXMfcNB5kMDB; chain 1337 head 316; governance seq 100; last applied seq 0
+agent-org45-1  | 2026-11-20 07:11:25,072 vdrgov.agent INFO org45: starting as QnZbgyLQFG8besHgVcgXYT; chain 1337 head 285; governance seq 100; last applied seq 0
+agent-org50-1  | 2026-11-20 07:13:04,767 vdrgov.agent INFO org50: starting as P6FTZfnBSmyjUGZ3hzCksL; chain 1337 head 335; governance seq 100; last applied seq 0
+agent-org35-1  | 2026-11-20 07:12:50,019 vdrgov.agent INFO org35: starting as 5w7Wypopv5Py1DprzuuDDm; chain 1337 head 327; governance seq 100; last applied seq 0
+agent-org20-1  | 2026-11-20 07:13:14,477 vdrgov.agent INFO org20: starting as 2Nq8pSW5SC8GjdZSQdbqqU; chain 1337 head 340; governance seq 100; last applied seq 0
+agent-org38-1  | 2026-11-20 07:11:34,312 vdrgov.agent INFO org38: starting as QoPyPSZvM2i6giCfLPvqRN; chain 1337 head 290; governance seq 100; last applied seq 0
+agent-org21-1  | 2026-11-20 07:11:14,742 vdrgov.agent INFO org21: starting as SSZLRRqq2sncsU9WN4c1cp; chain 1337 head 280; governance seq 100; last applied seq 0
+agent-org44-1  | 2026-11-20 07:12:58,130 vdrgov.agent INFO org44: starting as UeoALxWNjqkjA9YSoKZ3wF; chain 1337 head 331; governance seq 100; last applied seq 0
+agent-org57-1  | 2026-11-20 07:12:37,768 vdrgov.agent INFO org57: starting as 4HmAcKoB4gvd9ni2Dgn6XE; chain 1337 head 321; governance seq 100; last applied seq 0
+agent-org34-1  | 2026-11-20 07:12:06,816 vdrgov.agent INFO org34: starting as RCzBLfuMqUPadj9zAeTKrm; chain 1337 head 305; governance seq 100; last applied seq 0
+agent-org2-1   | 2026-11-20 07:11:12,769 vdrgov.agent INFO org2: starting as 81PoGK7LXJojoU7PGzPAJZ; chain 1337 head 279; governance seq 100; last applied seq 0
+agent-org6-1   | 2026-11-20 07:11:34,139 vdrgov.agent INFO org6: starting as GmMufQifUYf48KpF5PvbW3; chain 1337 head 290; governance seq 100; last applied seq 0
+agent-org1-1   | 2026-11-20 07:12:01,898 vdrgov.agent INFO org1: starting as HEaNpijsnSiJSkSA78E7Kg; chain 1337 head 304; governance seq 100; last applied seq 0
+agent-org22-1  | 2026-11-20 07:11:57,361 vdrgov.agent INFO org22: starting as 3oyZj5EJfY1gnXgPJz6wNm; chain 1337 head 300; governance seq 100; last applied seq 0
+agent-org5-1   | 2026-11-20 07:13:13,582 vdrgov.agent INFO org5: starting as DukUWZ6uqvZsvqngW3aZ7R; chain 1337 head 339; governance seq 100; last applied seq 0
+agent-org86-1  | 2026-11-20 07:11:50,113 vdrgov.agent INFO org86: starting as 7UXX4pzsTBj68tVRmpPWBa; chain 1337 head 297; governance seq 100; last applied seq 0
+agent-org65-1  | 2026-11-20 07:12:23,389 vdrgov.agent INFO org65: starting as W2mTYTiN92vKVPViUGqJ5W; chain 1337 head 314; governance seq 100; last applied seq 0
+agent-org61-1  | 2026-11-20 07:13:13,470 vdrgov.agent INFO org61: starting as SjtFFqKyaEK68Fnb7B6QPa; chain 1337 head 339; governance seq 100; last applied seq 0
+agent-org83-1  | 2026-11-20 07:11:24,268 vdrgov.agent INFO org83: starting as 5s1TAaoAP9efGuE8EkiPKe; chain 1337 head 285; governance seq 100; last applied seq 0
+agent-org98-1  | 2026-11-20 07:13:12,580 vdrgov.agent INFO org98: starting as 8uSDpsYff73fZj7UqHf8rU; chain 1337 head 338; governance seq 100; last applied seq 0
+agent-org42-1  | 2026-11-20 07:11:48,742 vdrgov.agent INFO org42: starting as GPDcELKzHPk7eHsbFZSkcG; chain 1337 head 297; governance seq 100; last applied seq 0
+agent-org51-1  | 2026-11-20 07:11:22,769 vdrgov.agent INFO org51: starting as 37mFxrnWUHknosUcaXVWJx; chain 1337 head 284; governance seq 100; last applied seq 0
+agent-org86-1  | 2026-11-20 07:13:38,469 vdrgov.agent INFO org86: starting as 7UXX4pzsTBj68tVRmpPWBa; chain 1337 head 351; governance seq 100; last applied seq 100
+agent-org47-1  | 2026-11-20 07:12:29,138 vdrgov.agent INFO org47: starting as AwqoRc3oeutJyodEsqDtaC; chain 1337 head 317; governance seq 100; last applied seq 0
+agent-org47-1  | 2026-11-20 07:13:39,132 vdrgov.agent INFO org47: starting as AwqoRc3oeutJyodEsqDtaC; chain 1337 head 352; governance seq 100; last applied seq 100
+agent-org39-1  | 2026-11-20 07:11:29,194 vdrgov.agent INFO org39: starting as Tis6U7RSi1Gj7wWFs1k66G; chain 1337 head 287; governance seq 100; last applied seq 0
+agent-org80-1  | 2026-11-20 07:11:28,591 vdrgov.agent INFO org80: starting as Lq2NrH7NkHVLnQWEWk29VG; chain 1337 head 287; governance seq 100; last applied seq 0
+agent-org66-1  | 2026-11-20 07:11:35,832 vdrgov.agent INFO org66: starting as FCdrpKUPSyrrHwPN2LBP5P; chain 1337 head 290; governance seq 100; last applied seq 0
+agent-org18-1  | 2026-11-20 07:12:13,020 vdrgov.agent INFO org18: starting as 5MMLojU5DwBPBWpXwEpHNm; chain 1337 head 309; governance seq 100; last applied seq 0
+agent-org99-1  | 2026-11-20 07:12:12,744 vdrgov.agent INFO org99: starting as NiuUgaNjkRc7j3YJmdUVKJ; chain 1337 head 309; governance seq 100; last applied seq 0
+agent-org51-1  | 2026-11-20 07:11:49,185 vdrgov.agent INFO org51: starting as 37mFxrnWUHknosUcaXVWJx; chain 1337 head 296; governance seq 100; last applied seq 100
+agent-org26-1  | 2026-11-20 07:11:44,437 vdrgov.agent INFO org26: starting as U9wL8ifzWuHs2HVjnivQGq; chain 1337 head 295; governance seq 100; last applied seq 0
+agent-org92-1  | 2026-11-20 07:12:38,824 vdrgov.agent INFO org92: starting as PLZhp46gFnSbtgrYR35ZWY; chain 1337 head 322; governance seq 100; last applied seq 0
+agent-org41-1  | 2026-11-20 07:11:26,153 vdrgov.agent INFO org41: starting as AyHycZdWJ5uyBV2B4ijLRZ; chain 1337 head 286; governance seq 100; last applied seq 0
+agent-org13-1  | 2026-11-20 07:12:18,693 vdrgov.agent INFO org13: starting as AeFWPaRSNYQybj9SrRAhty; chain 1337 head 312; governance seq 100; last applied seq 0
+agent-org76-1   | 2026-11-20 07:12:56,212 vdrgov.agent INFO org76: starting as PXfwREpBkJ7ZQ384E1sUDJ; chain 1337 head 330; governance seq 100; last applied seq 0
+agent-org100-1  | 2026-11-20 07:12:53,022 vdrgov.agent INFO org100: starting as AX1mbAvYPtadRcWahPTMX7; chain 1337 head 329; governance seq 100; last applied seq 0
+agent-org19-1   | 2026-11-20 07:11:32,870 vdrgov.agent INFO org19: starting as Bk1DtgWoSr5pGmAmpCvS93; chain 1337 head 288; governance seq 100; last applied seq 0
+agent-org25-1   | 2026-11-20 07:12:58,279 vdrgov.agent INFO org25: starting as Ej2SfwatoKQRymzpg2NG5Z; chain 1337 head 332; governance seq 100; last applied seq 0
+agent-org19-1   | 2026-11-20 07:13:37,519 vdrgov.agent INFO org19: starting as Bk1DtgWoSr5pGmAmpCvS93; chain 1337 head 351; governance seq 100; last applied seq 100
+agent-org74-1   | 2026-11-20 07:11:16,822 vdrgov.agent INFO org74: starting as 6Lw1tvxi6m5cf3445aZa1N; chain 1337 head 281; governance seq 100; last applied seq 0
+agent-org23-1   | 2026-11-20 07:11:14,236 vdrgov.agent INFO org23: starting as VZFwaV8zoQqVAjgw2DA615; chain 1337 head 279; governance seq 100; last applied seq 0
+agent-org43-1   | 2026-11-20 07:11:52,548 vdrgov.agent INFO org43: starting as X8ECHFmL6xRG4knf47VigT; chain 1337 head 298; governance seq 100; last applied seq 0
+agent-org67-1   | 2026-11-20 07:11:59,906 vdrgov.agent INFO org67: starting as EDNXKcRbTfWGiNQ6VJv15C; chain 1337 head 302; governance seq 100; last applied seq 0
+agent-org30-1   | 2026-11-20 07:11:57,930 vdrgov.agent INFO org30: starting as SKKrEGM6frDiEWaNXot3PJ; chain 1337 head 301; governance seq 100; last applied seq 0
+agent-org54-1   | 2026-11-20 07:12:01,067 vdrgov.agent INFO org54: starting as LZBJuW8JK1TVa4NHB1J4gj; chain 1337 head 303; governance seq 100; last applied seq 0
+agent-org54-1   | 2026-11-20 07:12:41,516 vdrgov.agent INFO org54: starting as LZBJuW8JK1TVa4NHB1J4gj; chain 1337 head 323; governance seq 100; last applied seq 100
+agent-org14-1   | 2026-11-20 07:11:52,788 vdrgov.agent INFO org14: starting as X5jZ76S77oRGkMpsWW6wht; chain 1337 head 299; governance seq 100; last applied seq 0
+agent-org87-1   | 2026-11-20 07:12:20,991 vdrgov.agent INFO org87: starting as CXdWeaUPdmugpiorRV4kpM; chain 1337 head 312; governance seq 100; last applied seq 0
+agent-org33-1   | 2026-11-20 07:13:08,157 vdrgov.agent INFO org33: starting as FUrYjGNw53VqQAzRJpKGwn; chain 1337 head 336; governance seq 100; last applied seq 0
+agent-org12-1   | 2026-11-20 07:12:12,916 vdrgov.agent INFO org12: starting as QFxjaRLcoNb3y65KAxRDZN; chain 1337 head 309; governance seq 100; last applied seq 0
+agent-org4-1    | 2026-11-20 07:11:49,421 vdrgov.agent INFO org4: starting as D5f1jepsznksphpZjX7TYp; chain 1337 head 297; governance seq 100; last applied seq 0
+agent-org58-1   | 2026-11-20 07:11:22,522 vdrgov.agent INFO org58: starting as 5JbBqoVh4Hrm5tDVQYa7qE; chain 1337 head 284; governance seq 100; last applied seq 0
+agent-org17-1   | 2026-11-20 07:11:56,695 vdrgov.agent INFO org17: starting as 4nowmcb5PwcqfDzC8jzNnX; chain 1337 head 301; governance seq 100; last applied seq 0
+agent-org4-1    | 2026-11-20 07:12:52,125 vdrgov.agent INFO org4: starting as D5f1jepsznksphpZjX7TYp; chain 1337 head 328; governance seq 100; last applied seq 100
+agent-org62-1   | 2026-11-20 07:13:21,170 vdrgov.agent INFO org62: starting as XojwdZnGJxH4TcrGUoLNvZ; chain 1337 head 343; governance seq 100; last applied seq 0
+agent-org55-1   | 2026-11-20 07:11:14,238 vdrgov.agent INFO org55: starting as TvB41DeeRfAaMPUzUG88R6; chain 1337 head 279; governance seq 100; last applied seq 0
+agent-org55-1   | 2026-11-20 07:13:38,080 vdrgov.agent INFO org55: starting as TvB41DeeRfAaMPUzUG88R6; chain 1337 head 351; governance seq 100; last applied seq 100
+agent-org63-1   | 2026-11-20 07:11:34,605 vdrgov.agent INFO org63: starting as L8gmpPGzUKQseCkmNFFTEE; chain 1337 head 289; governance seq 100; last applied seq 0
+agent-org78-1   | 2026-11-20 07:12:01,462 vdrgov.agent INFO org78: starting as X9cRQzjvSuvPYWSzsPWQo3; chain 1337 head 303; governance seq 100; last applied seq 0
+agent-org90-1   | 2026-11-20 07:12:54,497 vdrgov.agent INFO org90: starting as SZyGEgiGeknTtENL4z38qv; chain 1337 head 329; governance seq 100; last applied seq 0
+agent-org11-1   | 2026-11-20 07:11:28,231 vdrgov.agent INFO org11: starting as 2M6mtMFvofGySijh45bHAe; chain 1337 head 287; governance seq 100; last applied seq 0
+agent-org75-1   | 2026-11-20 07:13:24,028 vdrgov.agent INFO org75: starting as 852BWaYkBfqra4zzM5HK7H; chain 1337 head 345; governance seq 100; last applied seq 0
+agent-org59-1   | 2026-11-20 07:12:43,018 vdrgov.agent INFO org59: starting as 5tgG8zNsUijc7YmB97A6zH; chain 1337 head 324; governance seq 100; last applied seq 0
+agent-org7-1    | 2026-11-20 07:11:43,306 vdrgov.agent INFO org7: starting as 3aWRHHBm7fQaD5uWJutCWo; chain 1337 head 293; governance seq 100; last applied seq 0
+agent-org94-1   | 2026-11-20 07:13:16,277 vdrgov.agent INFO org94: starting as VYxe8xYt95xLcwjDMEJ1w3; chain 1337 head 340; governance seq 100; last applied seq 0
+agent-org82-1   | 2026-11-20 07:12:33,692 vdrgov.agent INFO org82: starting as DemqE9yodNMWiKdwdyem4L; chain 1337 head 319; governance seq 100; last applied seq 0
+agent-org37-1   | 2026-11-20 07:12:16,293 vdrgov.agent INFO org37: starting as JEgP1rbX6TpioCay7BEoxi; chain 1337 head 311; governance seq 100; last applied seq 0
+agent-org3-1    | 2026-11-20 07:11:43,256 vdrgov.agent INFO org3: starting as 6fPpekz2Yv6XjEDPMhDp5X; chain 1337 head 293; governance seq 100; last applied seq 0
+agent-org89-1   | 2026-11-20 07:11:42,433 vdrgov.agent INFO org89: starting as SHqDQggtVPhL1ohDkn7Tdf; chain 1337 head 294; governance seq 100; last applied seq 0
+agent-org97-1   | 2026-11-20 07:12:23,481 vdrgov.agent INFO org97: starting as 514CEyj9acsKaAYnpcG7Ym; chain 1337 head 314; governance seq 100; last applied seq 0
+agent-org27-1   | 2026-11-20 07:11:20,843 vdrgov.agent INFO org27: starting as F5MERX5FPa7Jdy5gCDHHcK; chain 1337 head 283; governance seq 100; last applied seq 0
+agent-org91-1   | 2026-11-20 07:11:14,307 vdrgov.agent INFO org91: starting as DhFh9iPsZTqFGTpbXdBCzG; chain 1337 head 280; governance seq 100; last applied seq 0
+agent-org28-1   | 2026-11-20 07:12:23,471 vdrgov.agent INFO org28: starting as 7YpCJk52ZJDaULEfu92p4w; chain 1337 head 314; governance seq 100; last applied seq 0
+agent-org60-1   | 2026-11-20 07:12:41,001 vdrgov.agent INFO org60: starting as QXoEjw27NcBgjHwovZzfU1; chain 1337 head 323; governance seq 100; last applied seq 0
+agent-org96-1   | 2026-11-20 07:12:44,598 vdrgov.agent INFO org96: starting as Q79QjNg9QDF5oEq4Bk8JWt; chain 1337 head 325; governance seq 100; last applied seq 0
+agent-org32-1   | 2026-11-20 07:12:20,126 vdrgov.agent INFO org32: starting as VS2m1BfmuUL7gata75D1zv; chain 1337 head 312; governance seq 100; last applied seq 0
+agent-org32-1   | 2026-11-20 07:12:46,655 vdrgov.agent INFO org32: starting as VS2m1BfmuUL7gata75D1zv; chain 1337 head 326; governance seq 100; last applied seq 100
+agent-org24-1   | 2026-11-20 07:12:03,282 vdrgov.agent INFO org24: starting as 6uovAuAghL29jfRL1sovYA; chain 1337 head 304; governance seq 100; last applied seq 0
+agent-org24-1   | 2026-11-20 07:12:48,363 vdrgov.agent INFO org24: starting as 6uovAuAghL29jfRL1sovYA; chain 1337 head 327; governance seq 100; last applied seq 100
+agent-org72-1   | 2026-11-20 07:12:35,640 vdrgov.agent INFO org72: starting as DiimJb2w62FWi52RoAZhUV; chain 1337 head 320; governance seq 100; last applied seq 0
+Testbed up (100 organizations, 4 Indy nodes). Governance chain RPC: http://127.0.0.1:8545  Relay: http://127.0.0.1:8710
+Pool genesis for bench/: /root/vdrgov/testbed/local/pool_transactions_genesis

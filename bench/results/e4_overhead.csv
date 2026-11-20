@@ -1,0 +1,17 @@
+mode,indy_nodes,op,phase,n,concurrency,ok,errors,median_ms,mean_ms,p95_ms,wall_s,tx_per_s
+baseline,4,nym,latency,100,1,100,0,3009.9,3035.4,3032.1,303.54,0.33
+baseline,4,nym,throughput,300,20,300,0,3044.8,3051.6,3106.5,45.78,6.55
+baseline,4,schema,latency,100,1,100,0,3011.0,3033.8,3033.2,303.39,0.33
+baseline,4,schema,throughput,300,20,300,0,3074.7,3070.6,3104.0,46.07,6.51
+vdrgov,4,nym,latency,100,1,100,0,3012.4,3034.7,3037.2,303.47,0.33
+vdrgov,4,nym,throughput,300,20,300,0,3050.9,3127.8,4250.7,46.92,6.39
+vdrgov,4,schema,latency,100,1,100,0,3010.9,3038.2,3033.3,303.82,0.33
+vdrgov,4,schema,throughput,300,20,300,0,3084.6,3080.8,3175.8,46.22,6.49
+baseline,4,nym,throughput,1500,100,1500,0,3163.8,3181.3,3283.0,47.75,31.42
+baseline,4,schema,throughput,1500,100,1500,0,3297.7,3350.7,3679.0,50.29,29.83
+baseline,4,nym,throughput,1500,300,1500,0,3616.2,3669.5,4033.7,18.4,81.54
+baseline,4,schema,throughput,1500,300,1500,0,4126.2,4150.8,4401.8,20.82,72.05
+vdrgov,4,nym,throughput,1500,100,1500,0,3246.6,3248.0,3420.8,48.74,30.77
+vdrgov,4,schema,throughput,1500,100,1500,0,3395.7,3454.1,3845.7,51.84,28.94
+vdrgov,4,nym,throughput,1500,300,1500,0,3647.0,3862.9,4597.4,21.41,70.06
+vdrgov,4,schema,throughput,1500,300,1500,0,4243.5,4333.7,4985.2,23.25,64.53

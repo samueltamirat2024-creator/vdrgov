@@ -1,0 +1,4 @@
+orgs,indy_nodes,agent_poll_s,m,voters,reps,applied,t_up_s,t_governance_median,t_enforce_median,t_enforce_min,t_enforce_max,t_total_median,signatures_median,gas_propose_median,gas_vote_median,gas_vote_per_voter,gas_queue_median,gas_execute_median
+5,7,1.0,4,4,5,5,279.4,29.268,3.665,2.687,4.758,32.525,5.0,487973.0,278692.0,69673,78911.0,378491.0
+5,13,1.0,4,4,5,5,295.2,28.691,3.706,3.23,4.375,32.397,5.0,487973.0,278692.0,69673,78911.0,378491.0
+5,25,1.0,4,4,5,5,408.4,29.661,6.554,6.013,6.859,36.26,5.0,487973.0,278692.0,69673,78911.0,378491.0
