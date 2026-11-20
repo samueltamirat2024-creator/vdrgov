@@ -100,10 +100,11 @@ Testbed results (Docker on one 5-vCPU Xeon host: 4 Besu 26.11.0 QBFT validators 
 - M-1/M probe (`bench/e8_live_threshold.py`, `e8_live_threshold.csv`, M = 4): NYM role grant,
   AUTH_RULE, POOL_CONFIG and LEDGERS_FREEZE signed by 3 agents are rejected by the pool, by 4
   accepted.
-- E3 (`bench/e3_live.py`, `e3_live_5orgs.csv`, 5 runs, ROLES grant of ENDORSER, N = 5, M = 4):
-  governance on Besu median 29.7 s (propose 1.8 s, four votes 12.0 s, rest of voting period 12.2 s,
-  queue and execute 3.9 s); enforcement on Indy after execution median 2.1 s (1.6 to 2.2 s); end
-  to end median 31.5 s; 4 or 5 agent signatures per write.
+- E3 (`bench/e3_live.py`, `e3_live_5orgs.csv`, 5 runs, ROLES grant of ENDORSER, N = 5, M = 4,
+  commit 8fb46cb): governance on Besu median 28.9 s (propose 1.0 s, four votes 12.0 s, rest of
+  voting period 12.2 s, queue and execute 3.9 s); enforcement on Indy after execution median 3.1 s
+  (2.6 to 3.7 s); end to end median 32.0 s; 5 agent signatures per write. (Before staggered
+  submission: 2.1 s, commit 55cf765, but duplicate submitters blocked for ~30 s.)
 - Fewer than M agents (`e3_minority.csv`): with org4 and org5 stopped the executed proposal did not
   reach Indy within 120 s; 3.2 s after they were restarted it was applied once, with 4 signatures.
 - E3, emergency path (`bench/e3_freeze.py`, `e3_freeze_5orgs.csv`, 5 runs, N = 5, guardians 3 of
