@@ -79,6 +79,7 @@ class GovernanceAgent:
         self._last_heartbeat = 0.0
         self._tried: dict[str, int] = {}
         self._quorum_at: dict[str, float] = {}
+        self._quorum_cache: tuple[int, int, dict[str, str]] | None = None
         self.refusals: list[str] = []
 
     # ================================================================== lifecycle
@@ -197,10 +198,22 @@ class GovernanceAgent:
 
     # ================================================================== 4-5. collect, submit, retry
 
+    def _quorum_params(self) -> tuple[int, dict[str, str]]:
+        """M and the trustee keys, re-read only when the governance log has advanced: both change
+        only through sequenced governance events. Re-reading every organization on every step
+        costs N calls per agent per poll, which saturated a single host at N = 50."""
+        seq = int(self.chain["GovernanceLog"].functions.seq().call())
+        if self._quorum_cache is None or self._quorum_cache[0] != seq:
+            m = int(self.chain["LedgerConfigRegistry"].functions.indyThreshold().call())
+            self._quorum_cache = (seq, m, self._trustee_keys())
+        return self._quorum_cache[1], self._quorum_cache[2]
+
     def _collect_and_submit(self) -> None:
-        m = int(self.chain["LedgerConfigRegistry"].functions.indyThreshold().call())
-        trustees = self._trustee_keys()
-        for p in self.store.open_pending():
+        pending = self.store.open_pending()
+        if not pending:
+            return
+        m, trustees = self._quorum_params()
+        for p in pending:
             sigs = self.relay.get(p.digest)
             msg = build_request(IndyOp(p.op, ""), p.submitter, int(p.body["reqId"])).signature_input
             if self.key.did not in sigs:
